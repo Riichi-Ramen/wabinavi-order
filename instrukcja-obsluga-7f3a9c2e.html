@@ -65,7 +65,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <header>
   <h1>🍜 Wabi Navi — Instrukcja obsługi</h1>
   <div class="sub">日常操作マニュアル / Codzienne operacje</div>
-  <div class="ver">System v8.31 · Toruń</div>
+  <div class="ver">System v8.32 · Toruń</div>
 </header>
 
 <div class="intro">
@@ -1252,6 +1252,44 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
     直すのはここ（wabinavi-order リポジトリ）だけ。公開サイト側にコピーを置かないこと。</span></div>
 </section>
 
+<!-- 6b. 打刻（Czas pracy） -->
+<section>
+  <h2>⏱ Czas pracy — WEJŚCIE / WYJŚCIE <span class="pl">勤務時間の打刻</span></h2>
+  <ol>
+    <li>Otwórz aplikację <b>Czas pracy</b>, wybierz swoje imię i wpisz PIN. Włącz GPS — rejestracja działa tylko w lokalu (ok. 150 m).
+      <span class="pl">打刻アプリを開き、名前を選んでPINを入力。GPSをオンに（店から約150m以内でのみ打刻できます）。</span></li>
+    <li>Naciśnij <b>WEJŚCIE</b> przy rozpoczęciu pracy i <b>WYJŚCIE</b> dokładnie przy zakończeniu. Czas liczony jest co do minuty.
+      <span class="pl">出勤は<b>WEJŚCIE</b>、退勤は<b>WYJŚCIE</b>。時間は1分単位で計算されます。</span></li>
+    <li>Po naciśnięciu zobaczysz potwierdzenie z godziną. Nie widzisz go? Nie naciskaj ponownie — sprawdź ostatni wpis na ekranie.
+      <span class="pl">押すと、時刻つきの確認メッセージが出ます。見えなかったときは、続けて押さずに画面の「最後の記録」を確認。</span></li>
+  </ol>
+
+  <h3 style="font-size:.9rem;margin-top:.9rem">↩ Pomyłka? Naciśnij „Cofnij" <span class="pl">押し間違えたら「Cofnij（取り消し）」</span></h3>
+  <ul>
+    <li>Przez <b>3 minuty</b> po zapisie pod przyciskami widać pasek z ostatnim wpisem i przycisk <b>Cofnij</b> (z odliczaniem).
+      Naciśnij go i potwierdź — wpis zostanie anulowany. Potem zarejestruj ponownie, już z aktualną godziną.
+      <span class="pl">記録の<b>3分以内</b>は、ボタンの下に最後の記録と<b>Cofnij</b>ボタン（カウントダウン付き）が出ます。押して確認すると取り消され、あらためて正しい時刻で打刻できます。</span></li>
+    <li>Cofnąć można tylko <b>swój ostatni wpis</b> i tylko w ciągu 3 minut. Anulowany wpis zostaje w historii — kierownik go widzi.
+      <span class="pl">取り消せるのは<b>自分の最新の1件</b>だけ、3分以内のみ。取り消した記録は履歴に残り、店長が確認できます。</span></li>
+    <li>Przez te 3 minut <b>przeciwny przycisk jest zablokowany</b> (np. WEJŚCIE zaraz po WYJŚCIU) — to zabezpieczenie przed przypadkowym dotknięciem.
+      Aplikacja pokaże komunikat. Jeśli to była pomyłka — Cofnij. Jeśli nie — spróbuj za chwilę.
+      <span class="pl">この3分間は<b>反対のボタンが押せません</b>（退勤の直後の出勤など）。うっかり押しの防止です。メッセージが出たら、間違いならCofnij、そうでなければ少し待ってからもう一度。</span></li>
+    <li>Ten sam przycisk dwa razy pod rząd — drugi raz nie zapisze się (zobaczysz komunikat). Nic nie trzeba robić.
+      <span class="pl">同じボタンを続けて押しても、2回目は記録されません（メッセージが出るだけ）。何もしなくて大丈夫です。</span></li>
+  </ul>
+
+  <div class="note warn"><b>⚠️ Starsza pomyłka / 前の日の間違い：</b>
+    Cofnij działa tylko 3 minuty. Później zgłoś się do kierownika — tylko on poprawia wpisy.
+    Zapomniane WYJŚCIE: zgłoś od razu (po północy dzień nie jest liczony do wypłaty, dopóki kierownik go nie uzupełni). /
+    <span class="jp">Cofnijは3分だけ。それ以降は店長に連絡（記録を直せるのは店長だけ）。退勤の押し忘れはすぐ報告（日付をまたぐと、店長が補うまで給与に入りません）。</span></div>
+
+  <div class="note"><b>👔 Kierownik / 店長：</b>
+    w arkuszu „Rejestracja" starsze wpisy są ukryte (zostają ostatnie 3 dni). Wpisy z błędem lub nietypowe zostają widoczne i są kolorowe:
+    <b>czerwony</b> = zła kolejność / brak wyjścia, <b>pomarańczowy</b> = poza grafikiem / daleko od lokalu, <b>żółty</b> = spóźnienie, <b>fioletowy</b> = wpis kierownika.
+    Sprawdzone? Wpisz <b>✔</b> na początku kolumny „Uwagi". Anulowane wpisy: arkusz „Rejestracja - anulowane". /
+    <span class="jp">「Rejestracja」シートは直近3日だけ表示（古い行は自動で非表示）。エラー・変則の行は古くても表示され、色付き：<b>赤</b>＝並びの異常・退勤なし、<b>橙</b>＝予定外・店から遠い、<b>黄</b>＝遅刻、<b>紫</b>＝管理者の代理打刻。確認ずみは「Uwagi」列の先頭に<b>✔</b>。取り消された打刻は「Rejestracja - anulowane」シート。</span></div>
+</section>
+
 <!-- 7. こまった時 -->
 <section>
   <h2>🔧 Coś nie działa? <span class="pl">うまくいかない時</span></h2>
@@ -1283,6 +1321,9 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
         <td>Internet gościa nie działa. Sprawdź w arkuszu (albo na ekranie kuchennym), czy jest zamówienie z tego stolika;
           jeśli nie ma — przyjmij zamówienie ustnie
           <span class="jp">/ お客様の通信が不調。注文シート（またはキッチン画面）でそのテーブルの注文があるか確認し、無ければ口頭で受ける</span></td></tr>
+    <tr><td>Nacisnąłem zły przycisk WEJŚCIE/WYJŚCIE <span class="jp">/ 打刻を押し間違えた</span></td>
+        <td>Przez 3 min: przycisk <b>Cofnij</b> pod przyciskami. Później — kierownik
+          <span class="jp">/ 3分以内ならボタン下の<b>Cofnij</b>。それ以降は店長へ</span></td></tr>
     <tr><td>Nie pamiętam jak… <span class="jp">/ やり方を忘れた</span></td>
         <td>Ta instrukcja + „書き方" w arkuszu <span class="jp">/ この紙＋シート内の凡例</span></td></tr>
   </table>
@@ -1368,7 +1409,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 
 <div class="foot">
   📍 Wabi Navi — ul. Małe Garbary 5A, 87-100 Toruń<br>
-  和美なび · System v8.17 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
+  和美なび · System v8.32 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
 </div>
 </div>
 
