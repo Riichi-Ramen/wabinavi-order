@@ -65,7 +65,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <header>
   <h1>🍜 Wabi Navi — Instrukcja obsługi</h1>
   <div class="sub">日常操作マニュアル / Codzienne operacje</div>
-  <div class="ver">System v8.32 · Toruń</div>
+  <div class="ver">System v8.33 · Toruń</div>
 </header>
 
 <div class="intro">
@@ -1278,13 +1278,21 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
       <span class="pl">同じボタンを続けて押しても、2回目は記録されません（メッセージが出るだけ）。何もしなくて大丈夫です。</span></li>
   </ul>
 
-  <div class="note warn"><b>⚠️ Starsza pomyłka / 前の日の間違い：</b>
-    Cofnij działa tylko 3 minuty. Później zgłoś się do kierownika — tylko on poprawia wpisy.
-    Zapomniane WYJŚCIE: zgłoś od razu (po północy dzień nie jest liczony do wypłaty, dopóki kierownik go nie uzupełni). /
-    <span class="jp">Cofnijは3分だけ。それ以降は店長に連絡（記録を直せるのは店長だけ）。退勤の押し忘れはすぐ報告（日付をまたぐと、店長が補うまで給与に入りません）。</span></div>
+  <h3 style="font-size:.9rem;margin-top:.9rem">📨 Zapomniałem / pomyłka po czasie — „Zgłoś problem" <span class="pl">押し忘れ・時間がたった間違い →「Zgłoś problem」で申告</span></h3>
+  <ul>
+    <li>Zapomniałeś nacisnąć <b>WEJŚCIE</b> lub <b>WYJŚCIE</b>, albo pomyłka jest starsza niż 3 minuty? Naciśnij <b>Zgłoś problem</b> (pod przyciskami): wybierz, co się stało, wpisz godzinę (jeśli pamiętasz) i krótki opis, potem <b>Wyślij</b>.
+      <span class="pl">出勤・退勤の押し忘れ、または3分より前の間違いは、ボタン下の<b>Zgłoś problem</b>から。種類を選び、覚えていれば実際の時刻と短い説明を入れて<b>Wyślij</b>。</span></li>
+    <li>Zgłoszenie trafia do kierownika (e-mail + arkusz). <b>Czas pracy nie zmienia się sam</b> — kierownik sprawdza i poprawia wpis. Nie musisz nic więcej robić.
+      <span class="pl">申告は店長にメールとシートで届きます。<b>勤務時間は自動では変わりません</b>。店長が確認して記録を直します。</span></li>
+    <li>Zgłoś od razu — po północy dzień bez WYJŚCIA nie jest liczony do wypłaty, dopóki kierownik go nie uzupełni. Ten sam dzień możesz zgłosić kilka razy (limit: 5 zgłoszeń na godzinę).
+      <span class="pl">できるだけ早く申告を（日付をまたぐと、退勤のない日は店長が補うまで給与に入りません）。</span></li>
+  </ul>
 
   <div class="note"><b>👔 Kierownik / 店長：</b>
-    w arkuszu „Rejestracja" starsze wpisy są ukryte (zostają ostatnie 3 dni). Wpisy z błędem lub nietypowe zostają widoczne i są kolorowe:
+    zgłoszenia pracowników: menu <b>⏱ WABI NAVI → Sprawdzanie → Zgłoszenia pracowników</b> (arkusz „Zgłoszenia", nowe = pomarańczowe; po poprawieniu wpisu w „Rejestracja" zmień Status z „Nowe" na ✔).
+    Pierwszy raz: menu <b>Autoryzuj e-mail</b> (zgoda Google na wysyłanie powiadomień). /
+    <span class="jp">従業員の申告：メニュー「Sprawdzanie → Zgłoszenia pracowników」で「Zgłoszenia」シートを開く（新しいものはオレンジ）。Rejestracja の打刻を直したら Status を「Nowe」から ✔ に。初回だけメニュー「Autoryzuj e-mail」でメール送信の承認。</span><br>
+    W arkuszu „Rejestracja" starsze wpisy są ukryte (zostają ostatnie 3 dni). Wpisy z błędem lub nietypowe zostają widoczne i są kolorowe:
     <b>czerwony</b> = zła kolejność / brak wyjścia, <b>pomarańczowy</b> = poza grafikiem / daleko od lokalu, <b>żółty</b> = spóźnienie, <b>fioletowy</b> = wpis kierownika.
     Sprawdzone? Wpisz <b>✔</b> na początku kolumny „Uwagi". Anulowane wpisy: arkusz „Rejestracja - anulowane". /
     <span class="jp">「Rejestracja」シートは直近3日だけ表示（古い行は自動で非表示）。エラー・変則の行は古くても表示され、色付き：<b>赤</b>＝並びの異常・退勤なし、<b>橙</b>＝予定外・店から遠い、<b>黄</b>＝遅刻、<b>紫</b>＝管理者の代理打刻。確認ずみは「Uwagi」列の先頭に<b>✔</b>。取り消された打刻は「Rejestracja - anulowane」シート。</span></div>
@@ -1322,8 +1330,8 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
           jeśli nie ma — przyjmij zamówienie ustnie
           <span class="jp">/ お客様の通信が不調。注文シート（またはキッチン画面）でそのテーブルの注文があるか確認し、無ければ口頭で受ける</span></td></tr>
     <tr><td>Nacisnąłem zły przycisk WEJŚCIE/WYJŚCIE <span class="jp">/ 打刻を押し間違えた</span></td>
-        <td>Przez 3 min: przycisk <b>Cofnij</b> pod przyciskami. Później — kierownik
-          <span class="jp">/ 3分以内ならボタン下の<b>Cofnij</b>。それ以降は店長へ</span></td></tr>
+        <td>Przez 3 min: przycisk <b>Cofnij</b> pod przyciskami. Później lub gdy zapomniałeś: <b>Zgłoś problem</b>
+          <span class="jp">/ 3分以内ならボタン下の<b>Cofnij</b>。それ以降・押し忘れは<b>Zgłoś problem</b>で申告</span></td></tr>
     <tr><td>Nie pamiętam jak… <span class="jp">/ やり方を忘れた</span></td>
         <td>Ta instrukcja + „書き方" w arkuszu <span class="jp">/ この紙＋シート内の凡例</span></td></tr>
   </table>
@@ -1409,7 +1417,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 
 <div class="foot">
   📍 Wabi Navi — ul. Małe Garbary 5A, 87-100 Toruń<br>
-  和美なび · System v8.32 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
+  和美なび · System v8.33 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
 </div>
 </div>
 
