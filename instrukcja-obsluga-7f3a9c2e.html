@@ -65,7 +65,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <header>
   <h1>🍜 Wabi Navi — Instrukcja obsługi</h1>
   <div class="sub">日常操作マニュアル / Codzienne operacje</div>
-  <div class="ver">System v8.35 · Toruń</div>
+  <div class="ver">System v8.36 · Toruń</div>
 </header>
 
 <div class="intro">
@@ -1300,6 +1300,40 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
     <span class="jp">「Rejestracja」シートは直近3日だけ表示（古い行は自動で非表示）。エラー・変則の行は古くても表示され、色付き：<b>赤</b>＝並びの異常・退勤なし、<b>橙</b>＝予定外・店から遠い、<b>黄</b>＝遅刻、<b>紫</b>＝管理者の代理打刻。問題が解決したら、いちばん左の「✔ Sprawdzone」列の<b>チェック</b>を入れる（スクロール不要）。色が消えて、古い行は隠れる。同じ人のその日の色付きの行は、1つチェックすれば全部が済みになる。取り消された打刻は「Rejestracja - anulowane」シート。<br>古い分をまとめて済みにする：メニュー「Sprawdzanie ▸ Zaznacz stare wpisy jako sprawdzone（古い打刻をまとめて確認ずみに）」で、最後の日付（例 2026-10-31）を入れる。</span></div>
 </section>
 
+<!-- 6c. 掲示板とメッセージ（打刻アプリ） -->
+<section>
+  <h2>📢 Ogłoszenia, wiadomości i Grafik <span class="pl">お知らせ・メッセージ・勤務表（打刻アプリ内）</span></h2>
+  <ul>
+    <li>Aplikacja <b>Czas pracy</b> ma trzy zakładki: <b>Czas pracy</b>, <b>Grafik</b>, <b>Ogłoszenia</b>. Do <b>Grafik</b> i <b>Ogłoszenia</b> potrzebne są Twoje imię i PIN: najpierw wybierz imię i wpisz PIN w zakładce Czas pracy.
+      <span class="pl">打刻アプリのタブは3つ。<b>Grafik（勤務表）</b>と<b>Ogłoszenia（お知らせ）</b>は、先に「Czas pracy」タブで名前を選びPINを入れた人だけが見られます。</span></li>
+    <li><b>Czytaj Ogłoszenia przy każdej zmianie.</b> Czerwona kropka na zakładce = coś nowego. Telefon nie wysyła osobnego powiadomienia.
+      <span class="pl">出勤のたびにお知らせを確認。タブの<b>赤い点</b>は新着の印です（スマホへの通知は届きません）。</span></li>
+    <li><b>Wiadomość do kierownika:</b> wpisz tekst i naciśnij <b>Wyślij</b> (do 1000 znaków). Widzisz ją tylko Ty i kierownik; odpowiedź pojawi się w tym samym miejscu.
+      <span class="pl">店長へは文章を書いて<b>Wyślij</b>（1000字まで）。読めるのは本人と店長だけ。返事も同じ場所に出ます。</span></li>
+    <li>Na wspólnym telefonie <b>nie</b> zaznaczaj „Zapamiętaj PIN". Nie podawaj nikomu swojego PIN-u.
+      <span class="pl">共用のスマホでは「Zapamiętaj PIN（PINを記憶）」にチェックしないこと。PINは人に教えないこと。</span></li>
+  </ul>
+
+  <div class="note"><b>👔 Kierownik / 店長：</b>
+    zakładka <b>Ogłoszenia</b> → na dole <b>Panel kierownika</b> → wpisz PIN kierownika. Po skończeniu: <b>Wyjdź z panelu</b>. PIN kierownika ustawia się w arkuszu „WABI Ustawienia" (ADMIN_PIN, min. 6 znaków, nie zaczynaj od 0) — nie udostępniaj go nikomu.
+    <span class="jp">「Ogłoszenia」タブ下の「Panel kierownika」に管理者PINを入力。終わったら「Wyjdź z panelu」。管理者PINは「WABI Ustawienia」シートの ADMIN_PIN（6文字以上、0で始めない）。誰にも教えないこと。</span>
+    <ul>
+      <li><b>Nowe ogłoszenie:</b> tytuł, treść, ewentualnie jedno zdjęcie → <b>Opublikuj</b>. Widzą je wszyscy pracownicy. Usunięcie: <b>Usuń</b>. Filmów na razie nie można dodawać.
+        <span class="pl">お知らせ：題名・本文・写真1枚（任意）→「Opublikuj」。全従業員に表示。消すときは「Usuń」。動画は今は不可。</span></li>
+      <li><b>Facebook (ręcznie):</b> po publikacji naciśnij <b>Kopiuj tekst</b> → <b>Otwórz grupę FB</b> → wklej i opublikuj; zdjęcie dodaj osobno. Samo się na Facebooku nie pojawi.
+        <span class="pl">Facebookは手動：公開後に「Kopiuj tekst」→「Otwórz grupę FB」→貼り付けて投稿。画像は手で追加。自動では載りません。</span></li>
+      <li><b>Odpowiedź jednej osobie:</b> w „Wiadomości" naciśnij imię, napisz i <b>Wyślij odpowiedź</b>.
+        <span class="pl">1人への返信：「Wiadomości」で名前を押し、書いて「Wyślij odpowiedź」。</span></li>
+      <li><b>Do wielu osób:</b> w „Wiadomość do wielu osób" zaznacz imiona (albo <b>Zaznacz wszystkich</b>), napisz → <b>Wyślij do zaznaczonych</b> → sprawdź listę i potwierdź. Każdy dostaje ją osobno i nie widzi innych odbiorców. <b>Wysłanej wiadomości nie można cofnąć.</b> Niżej widać, kto przeczytał (5 ostatnich wysyłek).
+        <span class="pl">一斉・複数送信：名前にチェック（または「全員」）→書く→「Wyślij do zaznaczonych」→宛先を確認して確定。各人には1対1で届き、他の宛先は見えません。<b>送信後は取り消せません</b>。下に直近5件の既読・未読が出ます。</span></li>
+      <li>Nowe wiadomości od pracowników przychodzą też e-mailem. Arkusze: menu <b>⏱ WABI NAVI → Sprawdzanie → Wiadomości i ogłoszenia</b>.
+        <span class="pl">従業員からのメッセージはメールでも届きます。シートはメニュー「Sprawdzanie → Wiadomości i ogłoszenia」。</span></li>
+      <li><b>PIN czasowo zablokowany</b> (za dużo błędnych prób): pracownik czeka co najmniej 15 minut albo kierownik wybiera menu <b>⏱ WABI NAVI → Sprawdzanie → Odblokuj PIN</b>.
+        <span class="pl">PINの一時停止（間違いが多いとき）：15分以上待つか、店長がメニュー「Sprawdzanie → Odblokuj PIN」で解除。</span></li>
+    </ul>
+  </div>
+</section>
+
 <!-- 7. こまった時 -->
 <section>
   <h2>🔧 Coś nie działa? <span class="pl">うまくいかない時</span></h2>
@@ -1334,6 +1368,12 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
     <tr><td>Nacisnąłem zły przycisk WEJŚCIE/WYJŚCIE <span class="jp">/ 打刻を押し間違えた</span></td>
         <td>Przez 3 min: przycisk <b>Cofnij</b> pod przyciskami. Później lub gdy zapomniałeś: <b>Zgłoś problem</b>
           <span class="jp">/ 3分以内ならボタン下の<b>Cofnij</b>。それ以降・押し忘れは<b>Zgłoś problem</b>で申告</span></td></tr>
+    <tr><td>Grafik się nie pokazuje <span class="jp">/ 勤務表が出ない</span></td>
+        <td>W zakładce Czas pracy wybierz imię i wpisz PIN, potem otwórz Grafik
+          <span class="jp">/「Czas pracy」タブで名前とPINを入れてから「Grafik」を開く</span></td></tr>
+    <tr><td>„Zbyt wiele błędnych prób PIN" <span class="jp">/ PINが一時停止</span></td>
+        <td>Odczekaj co najmniej 15 minut albo zgłoś kierownikowi
+          <span class="jp">/ 15分以上待つか、店長に伝える</span></td></tr>
     <tr><td>Nie pamiętam jak… <span class="jp">/ やり方を忘れた</span></td>
         <td>Ta instrukcja + „書き方" w arkuszu <span class="jp">/ この紙＋シート内の凡例</span></td></tr>
   </table>
@@ -1419,7 +1459,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 
 <div class="foot">
   📍 Wabi Navi — ul. Małe Garbary 5A, 87-100 Toruń<br>
-  和美なび · System v8.35 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
+  和美なび · System v8.36 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
 </div>
 </div>
 
