@@ -164,6 +164,7 @@ body{
     <button type="button" class="btn btn-secondary mbtn " data-pane="points" onclick="showPane_('points')">➕ Punkty ręcznie<br><small>ポイント手動付与・取消</small></button>
     <button type="button" class="btn btn-secondary mbtn " data-pane="support" onclick="showPane_('support')">🔎 Sprawdź członka<br><small>会員照会・お客様サポート</small></button>
     <button type="button" class="btn btn-secondary mbtn" data-pane="nip" onclick="showPane_('nip')">🧾 Faktura / NIP<br><small>NIP照会・会社情報</small></button>
+    <button type="button" class="btn btn-secondary mbtn " data-pane="tableorder" onclick="showPane_('tableorder')">🍜 Zamówienie ze stolika<br><small>テーブル注文アプリを開く</small></button>
     <a class="btn btn-secondary mbtn " href="kitchen.html">🍳 Kuchnia<br><small>キッチン表示</small></a>
     <button type="button" class="btn btn-secondary mbtn " data-pane="register" onclick="showPane_('register')">🪪 Rejestracja członka<br><small>会員の新規登録（その場で）</small></button>
     <a class="btn btn-secondary mbtn " href="books.html">📚 Książki<br><small>図書の貸出・返却</small></a>
@@ -200,6 +201,16 @@ body{
     <button class="btn btn-secondary" style="margin-top:.5rem" onclick="nipCopy_()">📋 Kopiuj / コピー（NIP・社名・住所）</button>
     <div id="nip-copied" style="font-size:.72rem;margin-top:.3rem"></div>
   </div>
+</div>
+
+<div class="card pane" id="pane-tableorder">
+  <div class="staff-title">🍜 Zamówienie ze stolika / テーブル注文アプリ</div>
+  <p style="font-size:.72rem;color:var(--muted);margin:.2rem 0 .6rem;line-height:1.6">
+    Wybierz numer stolika — aplikacja zamówień otworzy się w nowej karcie (tak samo jak po zeskanowaniu QR na stole).<br>
+    卓番号を選ぶと、お客様がテーブルのQRから開くのと同じ注文アプリが、新しいタブで開きます（お客様の代わりに注文を入れるときなどに）。
+  </p>
+  <div id="tableorder-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem"></div>
+  <div style="font-size:.7rem;color:var(--muted);margin-top:.6rem;line-height:1.6">Stolik / 卓番号 1–14</div>
 </div>
 
 <div class="card pane" id="pane-register">
@@ -793,6 +804,16 @@ async function nipCopy_(){
   catch(e){ t.textContent='⚠️ Zaznacz i skopiuj ręcznie / 手動でコピーしてください'; }
 }
 // 🧭 係員メニュー：ペイン（会員QR／ポイント／照会／手順／金券）の切替。ページ移動なし。
+// 🍜 テーブル注文アプリを開くボタン（卓番号1〜14）。お客様がテーブルのQRから開くのと同じアドレス（index.html?table=N）
+(function () {
+  const g = document.getElementById('tableorder-grid'); if (!g) return;
+  for (let n = 1; n <= 14; n++) {
+    const a = document.createElement('a');
+    a.className = 'btn btn-secondary'; a.style.cssText = 'text-align:center;text-decoration:none;padding:.9rem 0;font-weight:800;font-size:1.05rem';
+    a.href = 'index.html?table=' + n; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n;
+    g.appendChild(a);
+  }
+})();
 function showPane_(name) {
   try { if (typeof stopQrScan === 'function') stopQrScan(); } catch (e) {}
   try { if (typeof voucherStopScan_ === 'function') voucherStopScan_(); } catch (e) {}
@@ -809,7 +830,7 @@ function openVoucher_(mode) {
 function openVoucherFromHash_() {
   try {
     const m = /^#voucher-(sell|redeem|check)$/.exec(location.hash); if (m) { openVoucher_(m[1]); return; }
-    const n = /^#(scan|points|support|howto|nip|register)$/.exec(location.hash); if (n) showPane_(n[1]);
+    const n = /^#(scan|points|support|howto|nip|register|tableorder)$/.exec(location.hash); if (n) showPane_(n[1]);
   } catch (e) {}
 }
 window.addEventListener('DOMContentLoaded', () => {
