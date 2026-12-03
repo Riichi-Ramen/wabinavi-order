@@ -419,11 +419,14 @@ async function nextMode(m){
   if (was) startCam();
 }
 // 貸出状況シートのURL（係員パスワード確認後にだけサーバーから受け取る。ページには書かない）
-let BOOKS_SHEET_URL = '', LAST_SHEET_ROW = 0;
+let BOOKS_SHEET_URL = '', LAST_SHEET_ROW = 0, SHEET_LINK_DENIED = '';
 async function prefetchSheetUrl(){
-  if (BOOKS_SHEET_URL || !PW) return;
+  if (BOOKS_SHEET_URL || !PW || SHEET_LINK_DENIED === PW) return;
   try {
-    const d = await (await fetch(GAS_URL + '?action=staffSheetLinks&password=' + encodeURIComponent(PW))).json();
+    // 🔒 2026-12-03：パスワードはURLに載せず、POST本文（staffRead）で送る
+    const d = await postGAS({ action:'staffRead', read:'staffSheetLinks', password: PW });
+    // 通らないパスワードで繰り返すと失敗が数えられてロックになるので、同じ値では再試行しない
+    if (d && d.status === 'unauthorized') SHEET_LINK_DENIED = PW;
     if (d && d.status === 'ok' && d.links && /^https:\/\/docs\.google\.com\/spreadsheets\//.test(d.links.books || '')) BOOKS_SHEET_URL = d.links.books;
   } catch(e){}
 }
@@ -433,7 +436,8 @@ function openBooksSheet(){
   // 直前に貸出・返却した本の行へ移動した状態で開く（スクロール不要）
   const url = BOOKS_SHEET_URL + (LAST_SHEET_ROW > 1 ? '&range=A' + LAST_SHEET_ROW : '');
   LAST_SHEET_ROW = 0;
-  const w = window.open(url, '_blank', 'noopener');
+  const w = window.open(url, '_blank');   // noopener指定は常にnullを返すので使わない
+  if (w) w.opener = null;
   if (!w) showErr('Zablokowano nowe okno — zezwól na wyskakujące okna / ポップアップがブロックされました。許可してください');
 }
 // 「終了」: カメラを止め、空の貸出画面（待機）に戻る
