@@ -252,7 +252,7 @@ async function login(){
     try { localStorage.setItem('wabi_staff_pw', pw); } catch(e){}
     document.getElementById('login-card').classList.add('hidden');
     document.getElementById('main').classList.remove('hidden');
-    setMode('lend');
+    setMode(startMode_());
     prefetchSheetUrl();
   } catch(err){
     e.textContent = 'Błąd połączenia / 通信エラー'; e.style.display='block';
@@ -261,8 +261,11 @@ async function login(){
 if (PW) {
   document.getElementById('login-card').classList.add('hidden');
   document.getElementById('main').classList.remove('hidden');
-  window.addEventListener('load', ()=>{ setMode('lend'); prefetchSheetUrl(); });
+  window.addEventListener('load', ()=>{ setMode(startMode_()); prefetchSheetUrl(); });
 }
+
+// 係員パネル・予約画面の「貸出中の本」ボタン（books.html#list）から来たときは、最初から貸出中一覧を開く
+function startMode_(){ return location.hash === '#list' ? 'list' : 'lend'; }
 
 // ── モード切替 ───────────────────────────────────────────────────
 function setMode(m){
