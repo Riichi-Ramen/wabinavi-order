@@ -210,6 +210,7 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <button type="button" class="qk-b" onclick="openSheet_('price')">💰 Ceny<small>価格変更</small></button>
     <button type="button" class="qk-b" onclick="openSheet_('ads')">📣 Kampanie<small>広告カレンダー</small></button>
     <a class="qk-b" href="staff.html#menu" target="_blank" rel="noopener">🧰 Panel obsługi<small>係員メニュー</small></a>
+    <button type="button" class="qk-b" onclick="openPunchAdmin_()">🕒 Czas pracy – kierownik<small>打刻管理（要PIN）</small></button>
   </div>
   <div id="cook-choice" style="display:none;width:100%;max-width:560px;margin:-.4rem 0 .8rem;gap:.4rem">
     <button type="button" class="qk-b" style="flex:1" onclick="openSheet_('cooking')">📊 Arkusz stanu<small>調理・配膳の状況シート</small></button>
@@ -800,6 +801,23 @@ async function openSheet_(key){
   }catch(e){
     if(w) w.close();
     const t=document.getElementById('sum-text'); if(t) t.textContent='⚠️ Nie udało się otworzyć arkusza / シートを開けませんでした';
+  }
+}
+// 🕒 打刻アプリの管理画面。URLはパスワード確認後にサーバーから受け取る（ページには書かない）。
+//    暗証番号（ADMIN_PIN）は、開いた先の打刻アプリが確認する。このページでは扱わない。
+async function openPunchAdmin_(){
+  const w = window.open('about:blank','_blank');
+  let msg = '⚠️ Nie udało się otworzyć / 開けませんでした';
+  try{
+    const d = await (await staffRead_(GAS_URL + '?action=staffSheetLinks&password=' + encodeURIComponent(PW))).json();
+    const u = d && d.status==='ok' && d.links && d.links.punch;
+    if (d && d.status==='ok' && !u) msg = '⚠️ Brak adresu aplikacji. / 打刻アプリのURLが未登録です。\nArkusz → 🍜 Wabi Navi → ⚙️ Ustawienia → 🕒';
+    if(!/^https:\/\/script\.google\.com\/(a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/.test(u||'')) throw new Error('link');
+    if(!w){ alert('⚠️ Zezwól na wyskakujące okna. / ポップアップを許可してください。'); return; }
+    w.opener = null; w.location.href = u + '?panel=kierownik';
+  }catch(e){
+    if(w) w.close();
+    alert(msg);
   }
 }
 function staffRead_(url){
