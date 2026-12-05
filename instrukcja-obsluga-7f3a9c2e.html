@@ -65,7 +65,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <header>
   <h1>🍜 Wabi Navi — Instrukcja obsługi</h1>
   <div class="sub">日常操作マニュアル / Codzienne operacje</div>
-  <div class="ver">System v8.37 · Toruń</div>
+  <div class="ver">System v8.38 · Toruń</div>
 </header>
 
 <div class="intro">
@@ -1268,6 +1268,18 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
       <span class="pl">押すと、時刻つきの確認メッセージが出ます。見えなかったときは、続けて押さずに画面の「最後の記録」を確認。</span></li>
   </ol>
 
+  <h3 style="font-size:.9rem;margin-top:.9rem">🚶 Wyjście chwilowe — wychodzisz prywatnie i wrócisz <span class="pl">途中退出（私用で出て、戻って働く）</span></h3>
+  <ul>
+    <li>Przed wyjściem naciśnij <b>WYJŚCIE CHWILOWE</b>, po powrocie — <b>POWRÓT</b>. Oba w lokalu (GPS). Czas pomiędzy <b>nie wlicza się</b> do czasu pracy. Dotyczy tylko wyjść prywatnych, nie spraw służbowych.
+      <span class="pl">出る前に<b>WYJŚCIE CHWILOWE</b>、戻ったら<b>POWRÓT</b>を押します（どちらも店で。GPS確認あり）。その間の時間は勤務時間から<b>引かれます</b>。私用の外出だけが対象で、仕事の用事では押しません。</span></li>
+    <li>Nie nacisnąłeś POWRÓT? Przy <b>WYJŚCIU</b> aplikacja zapyta, o której wróciłeś. Kierownik sprawdzi tę godzinę.
+      <span class="pl">POWRÓTを忘れた場合は、<b>WYJŚCIE</b>を押すと戻った時刻を聞かれます。入力した時刻は店長が確認します。</span></li>
+    <li>Nie wracasz już tego dnia? Zamiast wyjścia chwilowego wybierz <b>WYJŚCIE</b>. Wyjście chwilowe bez powrotu liczy czas tylko do chwili wyjścia.
+      <span class="pl">その日もう戻らないなら<b>WYJŚCIE</b>を押します。一時退出のまま戻らなければ、出た時刻までの勤務になります。</span></li>
+    <li>Od <b>2026-12-06</b>: jeśli po zwykłym WYJŚCIU zarejestrujesz tego samego dnia ponownie WEJŚCIE, czas pomiędzy też nie jest liczony.
+      <span class="pl"><b>2026年12月6日から</b>：通常のWYJŚCIEのあと同じ日にもう一度WEJŚCIEした場合も、間の時間は数えません。</span></li>
+  </ul>
+
   <h3 style="font-size:.9rem;margin-top:.9rem">↩ Pomyłka? Naciśnij „Cofnij" <span class="pl">押し間違えたら「Cofnij（取り消し）」</span></h3>
   <ul>
     <li>Przez <b>3 minuty</b> po zapisie pod przyciskami widać pasek z ostatnim wpisem i przycisk <b>Cofnij</b> (z odliczaniem).
@@ -1297,9 +1309,9 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
     Pierwszy raz: menu <b>Autoryzuj e-mail</b> (zgoda Google na wysyłanie powiadomień). /
     <span class="jp">従業員の申告：メニュー「Sprawdzanie → Zgłoszenia pracowników」で「Zgłoszenia」シートを開く（新しいものはオレンジ）。Rejestracja の打刻を直したら Status を「Nowe」から ✔ に。初回だけメニュー「Autoryzuj e-mail」でメール送信の承認。</span><br>
     W arkuszu „Rejestracja" starsze wpisy są ukryte (zostają ostatnie 3 dni). Wpisy z błędem lub nietypowe zostają widoczne i są kolorowe:
-    <b>czerwony</b> = zła kolejność / brak wyjścia, <b>pomarańczowy</b> = poza grafikiem / daleko od lokalu, <b>żółty</b> = spóźnienie, <b>fioletowy</b> = wpis kierownika.
+    <b>czerwony</b> = zła kolejność / brak wyjścia lub powrotu, <b>pomarańczowy</b> = poza grafikiem / daleko od lokalu / godzina powrotu wpisana przez pracownika, <b>żółty</b> = spóźnienie, <b>fioletowy</b> = wpis kierownika.
     Sprawdzone? Zaznacz pole w <b>pierwszej kolumnie „✔ Sprawdzone"</b> (z lewej strony, bez przewijania) — kolor znika, a stary wiersz się ukrywa. Wystarczy zaznaczyć jeden z kolorowych wierszy danej osoby z danego dnia. Starsze wpisy naraz: menu <b>Sprawdzanie ▸ Zaznacz stare wpisy jako sprawdzone</b> (podaj ostatnią datę). Anulowane wpisy: arkusz „Rejestracja - anulowane". /
-    <span class="jp">「Rejestracja」シートは直近3日だけ表示（古い行は自動で非表示）。エラー・変則の行は古くても表示され、色付き：<b>赤</b>＝並びの異常・退勤なし、<b>橙</b>＝予定外・店から遠い、<b>黄</b>＝遅刻、<b>紫</b>＝管理者の代理打刻。問題が解決したら、いちばん左の「✔ Sprawdzone」列の<b>チェック</b>を入れる（スクロール不要）。色が消えて、古い行は隠れる。同じ人のその日の色付きの行は、1つチェックすれば全部が済みになる。取り消された打刻は「Rejestracja - anulowane」シート。<br>古い分をまとめて済みにする：メニュー「Sprawdzanie ▸ Zaznacz stare wpisy jako sprawdzone（古い打刻をまとめて確認ずみに）」で、最後の日付（例 2026-10-31）を入れる。</span></div>
+    <span class="jp">「Rejestracja」シートは直近3日だけ表示（古い行は自動で非表示）。エラー・変則の行は古くても表示され、色付き：<b>赤</b>＝並びの異常・退勤や戻りがない、<b>橙</b>＝予定外・店から遠い・本人が入力した戻り時刻、<b>黄</b>＝遅刻、<b>紫</b>＝管理者の代理打刻。問題が解決したら、いちばん左の「✔ Sprawdzone」列の<b>チェック</b>を入れる（スクロール不要）。色が消えて、古い行は隠れる。同じ人のその日の色付きの行は、1つチェックすれば全部が済みになる。取り消された打刻は「Rejestracja - anulowane」シート。<br>古い分をまとめて済みにする：メニュー「Sprawdzanie ▸ Zaznacz stare wpisy jako sprawdzone（古い打刻をまとめて確認ずみに）」で、最後の日付（例 2026-10-31）を入れる。</span></div>
 </section>
 
 <!-- 6c. 掲示板とメッセージ（打刻アプリ） -->
@@ -1461,7 +1473,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 
 <div class="foot">
   📍 Wabi Navi — ul. Małe Garbary 5A, 87-100 Toruń<br>
-  和美なび · System v8.37 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
+  和美なび · System v8.38 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
 </div>
 </div>
 
