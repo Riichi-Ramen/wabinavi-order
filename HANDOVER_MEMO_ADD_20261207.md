@@ -1,0 +1,31 @@
+# HANDOVER_MEMO_ADD_20261207 — HACCP記入ページ + SANEPIDボタン
+
+## 概要
+- 新規 `haccp.html`（v1.0-haccp-20261207）：Karta wycofania produktu（食品回収・返品記録）と Monitoring magazynowania CCP-2（保管温度）をスタッフがスマホから記入。
+- `reservations.html`（v1.9-sanepid-20261207）：メニュー一覧に「🌡 HACCP zapisy」追加。今週のコード帯の右横に「🏛 SANEPID-Kontroli」ボタン（検査用スプレッドシートを新タブで開く）。
+- GAS `45_Haccp.gs`（新規）／`01_Router.gs`（version v10.61-haccp-20261207、doPost: haccpAddRecall / haccpAddMonitoring、staffRead: haccpLists）／`11_StaffSheet.gs`（staffSheetLinks に sanepid、メニューに haccpDiag）。
+- マニュアル原本 `instrukcja-obsluga-7f3a9c2e.html` に HACCP 節を追加（v8.41）。
+
+## 設計
+- 記入先は別スプレッドシート（ID は 45_Haccp.gs の HACCP_SHEET_ID_、非公開GASリポジトリ内）。`SpreadsheetApp.openById` で書込み。
+- シートURLは公開ページに書かない。staffSheetLinks がパスワード確認後に返し、クライアント openSheet_('sanepid') が docs.google.com/spreadsheets/d/ で始まるか検証。
+- パスワードは POST 本文のみ（localStorage wabi_staff_pw を共用）。
+- 数式インジェクション対策：文字セルは書式 "@"。温度は数値のみ（-60〜100、正規表現で検証）。
+- LockService(ScriptLock)で空き行探索〜書込みを直列化。同日・同内容は status:"confirm" → クライアントが force:true で再送。
+- 仕入先の「Dostawca N」仮名は一覧から除外。装置名が仮名のままの行は「Urządzenie nr N」表示。16〜19番は「Rezerwa」。
+- 温度の規制上限値などは入れていない（数値範囲チェックのみ）。
+
+## 検証
+- GAS：結合構文チェック + モックSpreadsheetApp 43/43 合格。
+- 画面：Playwright(モックGAS) 24/24 合格（PC/スマホ幅、確認フロー、±ボタン、XSS文字列が文字表示、未ログイン時ログイン画面、誤パスワード非保存、CSP違反なし）。
+
+## 店主の確認事項（重要）
+1. **初回承認**：デプロイ後、スプレッドシートのメニュー「🍜 Wabi Navi → ⚙️ Ustawienia → 🧾 HACCP: sprawdź połączenie」（またはエディタで haccpDiag）を一度実行して新しい権限（他スプレッドシートへのアクセス）を承認。未承認だとHACCP記入が失敗、場合により承認までWebアプリ全体がエラーになる可能性あり。定休日（月曜）に実施推奨。
+2. 検査用シートは**非公開（店主のみ）**。SANEPIDボタンはシートにアクセス権のあるGoogleアカウントでのみ開ける。フォーム記入は誰でも可（GASが店主権限で書込み）。
+3. シートA2が「Rok: 2025」のまま。
+4. CCP-2シート3行目の装置名・「Listy wyboru」の仕入先は仮名のまま → 実名を入力。
+5. 手書き署名の代わりに担当者名を記録（検査官がこれで足りるかはSanepid確認）。
+6. 保存済みの記録の訂正はスプレッドシート上で行う。
+
+## 印刷判断
+印刷不要（マニュアルはHACCP節の追加のみ。厨房掲示用の頁は変更なし）。

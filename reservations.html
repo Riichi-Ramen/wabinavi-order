@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v1.8-weekcode-20261107 -->
+<!-- reservations.html ・ v1.9-sanepid-20261207 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -159,13 +159,23 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 #wk-code .l,#wk-code .c{display:inline-block;vertical-align:middle}
 #wk-code .l{color:#c8a96e;font-weight:700;font-size:.7rem;line-height:1.3;margin-right:.4rem;white-space:normal;width:6.1rem;text-align:left}
 #wk-code .c{color:#ff6b57;font-weight:800;font-size:2.1rem;letter-spacing:.12em;margin-left:0;line-height:1.1}
+/* 2026-12-07 今週のコードの帯と、その右横の「SANEPID-Kontroli」ボタン（衛生検査用のスプレッドシートを開く）。
+   幅が足りない画面ではボタンが帯の下に回り込む */
+#top-row{display:none;justify-content:center;align-items:stretch;gap:.5rem;flex-wrap:wrap;width:100%;max-width:560px;margin:2px auto 8px}
+#top-row #wk-code{margin:0}
+.sanepid-btn{font-family:inherit;cursor:pointer;background:#fff;border:2px solid #c8a96e;border-radius:12px;padding:.35rem .7rem;
+  color:#2c1810;font-weight:800;font-size:.78rem;line-height:1.3;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.12);min-height:3.4rem}
+.sanepid-btn small{display:block;font-weight:400;font-size:.64rem;color:var(--muted)}
 </style>
 </head>
 <body>
 
 <div class="logo-txt" id="logo-tap">和美なび</div>
 <div class="title">📋 Rezerwacje — panel personelu / 予約一覧（スタッフ用）</div>
-<div id="wk-code"><img class="lg" src="wabinavi_logo.jpg" alt="和美なび WABI NAVI"><div class="l">🔑 Kod tygodnia<br>今週のコード</div><div class="c" id="wk-code-v">----</div></div>
+<div id="top-row">
+  <div id="wk-code"><img class="lg" src="wabinavi_logo.jpg" alt="和美なび WABI NAVI"><div class="l">🔑 Kod tygodnia<br>今週のコード</div><div class="c" id="wk-code-v">----</div></div>
+  <button type="button" class="sanepid-btn" id="sanepid-btn" onclick="openSheet_('sanepid')">🏛 SANEPID-Kontroli<small>衛生検査・HACCP記録シート</small></button>
+</div>
 
 <!-- ログイン -->
 <div class="card" id="login-card">
@@ -210,6 +220,7 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <button type="button" class="qk-b" onclick="openSheet_('menu')">📋 Menu<small>商品メニュー</small></button>
     <button type="button" class="qk-b" onclick="openSheet_('price')">💰 Ceny<small>価格変更</small></button>
     <button type="button" class="qk-b" onclick="openSheet_('ads')">📣 Kampanie<small>広告カレンダー</small></button>
+    <a class="qk-b" href="haccp.html" target="_blank" rel="noopener">🌡 HACCP zapisy<small>回収・保管温度の記入</small></a>
     <a class="qk-b" href="staff.html#menu" target="_blank" rel="noopener">🧰 Panel obsługi<small>係員メニュー</small></a>
     <button type="button" class="qk-b" onclick="openPunchAdmin_()">🕒 Czas pracy – kierownik<small>打刻管理（要PIN）</small></button>
   </div>
@@ -447,6 +458,8 @@ function renderCal_(list, today){
   const t = document.getElementById('cal-sum'); if (t) t.textContent = cnt + ' rez. · ' + gsum + ' os.';
 }
 
+// ログインできたら、今週のコードの帯とSANEPIDボタンの並びを表示する（帯は loadWkCode_ が読めたとき中身が出る）
+function showTopRow_(){ const r = document.getElementById('top-row'); if (r) r.style.display = 'flex'; }
 let wkCodeAt_ = 0;
 async function loadWkCode_(){
   if (Date.now() - wkCodeAt_ < 300000) return;   // 5分に1回まで
@@ -482,6 +495,7 @@ async function load(silentAuth){
       return false;
     }
     LOAD_FAIL = '';
+    showTopRow_();
     loadWkCode_();
     TODAY = d.today;
     render(d.reservations || []);

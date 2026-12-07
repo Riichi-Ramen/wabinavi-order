@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<!-- haccp.html ・ v1.0-haccp-20261207 -->
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<!-- セキュリティ：通信先・読み込み元を限定（reservations.html と同じ）。外部ドメインを足すときはここも直す -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和美なび WABI NAVI — HACCP (Staff)</title>
+<style>
+:root{--accent:#c0392b;--text:#2c1810;--muted:#7a6858;--border:rgba(180,140,110,0.35);--green:#2d7a3a;--warn:#b8860b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;min-height:100vh;background-color:#f7f0e6;
+  background-image:linear-gradient(160deg,#f7f0e6 0%,#ede0cc 40%,#f0e4d0 100%);
+  display:flex;flex-direction:column;align-items:center;padding:1.2rem 1rem 3rem}
+.wrap{width:100%;max-width:560px}
+.logo-txt{font-size:1.5rem;font-weight:700;color:var(--accent);letter-spacing:.15em;text-align:center}
+.title{font-size:.95rem;color:var(--accent);font-weight:700;text-align:center;margin:.2rem 0 .8rem}
+.back{background:none;border:none;color:var(--accent);font-weight:700;font-size:.82rem;cursor:pointer;
+  text-decoration:none;display:inline-block;padding:.2rem 0 .6rem;font-family:inherit}
+.card{background:rgba(255,252,245,.95);border:1px solid rgba(192,57,43,.2);border-radius:16px;padding:1.3rem;
+  box-shadow:0 6px 30px rgba(120,60,40,.12);margin-bottom:1rem}
+.form-label{font-size:.75rem;color:var(--muted);margin-bottom:.3rem;display:block;text-transform:uppercase;letter-spacing:.05em}
+.form-input{width:100%;background:rgba(255,252,248,.9);border:1.5px solid rgba(192,57,43,.3);color:var(--text);
+  border-radius:8px;padding:.7rem .9rem;font-size:.95rem;font-family:inherit;margin-bottom:1rem}
+.btn{padding:.8rem 1rem;border:none;border-radius:10px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff;width:100%;box-shadow:0 4px 14px rgba(192,57,43,.3)}
+.error-msg{background:#fee;border:1px solid #f5c6c6;border-radius:8px;padding:.6rem;font-size:.78rem;color:#a00;
+  text-align:center;margin-bottom:.8rem;display:none}
+.login-hint{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.5;margin-top:.8rem}
+.tabs{display:flex;gap:.4rem;margin-bottom:.8rem}
+.tab{flex:1;padding:.6rem .3rem;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);
+  font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit;line-height:1.3}
+.tab small{display:block;font-weight:400;font-size:.66rem}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.sec{background:rgba(255,252,245,.95);border:1px solid rgba(192,57,43,.18);border-radius:14px;padding:.85rem .9rem;
+  margin-bottom:.6rem;box-shadow:0 3px 12px rgba(120,60,40,.08)}
+.sec-title{font-size:.78rem;font-weight:700;color:var(--text);margin-bottom:.5rem;display:flex;justify-content:space-between;
+  align-items:baseline;gap:.4rem}
+.sec-title .hint{font-size:.68rem;font-weight:400;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{padding:.5rem .7rem;border-radius:10px;border:1.5px solid var(--border);background:rgba(255,255,255,.6);color:var(--text);
+  font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;line-height:1.15}
+.chip small{display:block;font-size:.62rem;font-weight:400;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.on small{color:rgba(255,255,255,.85)}
+.in{width:100%;background:rgba(255,252,248,.95);border:1.5px solid rgba(192,57,43,.3);color:var(--text);border-radius:10px;
+  padding:.7rem .8rem;font-size:1rem;font-family:inherit}
+.in:focus{outline:none;border-color:var(--accent)}
+textarea.in{min-height:3.4rem;resize:vertical}
+select.in{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:2.2rem}
+.gap{margin-top:.5rem}
+.row2{display:flex;gap:.5rem;flex-wrap:wrap}.row2>*{flex:1;min-width:140px}
+.dev{display:flex;align-items:center;gap:.5rem;padding:.35rem 0;border-bottom:1px dashed var(--border)}
+.dev:last-child{border-bottom:none}
+.dev-name{flex:1;font-size:.82rem;font-weight:700;line-height:1.25;min-width:0;word-break:break-word}
+.dev-name small{display:block;font-weight:400;font-size:.68rem;color:var(--muted)}
+.dev input{width:5.6rem;text-align:right;font-weight:700;font-size:1.05rem;padding:.55rem .5rem}
+.dev .pm{width:2.3rem;height:2.4rem;border-radius:8px;border:1.5px solid var(--border);background:#fff;color:var(--accent);
+  font-weight:700;font-size:1rem;cursor:pointer;font-family:inherit}
+.dev .u{font-size:.75rem;color:var(--muted);width:1.4rem}
+details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--muted);cursor:pointer;padding:.3rem 0}
+.count{font-size:.74rem;color:var(--muted);margin-top:.4rem;text-align:right}
+.save{width:100%;padding:1.05rem;border:none;border-radius:14px;cursor:pointer;background:var(--green);color:#fff;font-weight:700;
+  font-size:1.05rem;font-family:inherit;box-shadow:0 5px 18px rgba(45,122,58,.32);margin-top:.3rem}
+.save:disabled{opacity:.55;cursor:default}
+.msg{border-radius:10px;padding:.7rem .8rem;font-size:.82rem;margin-bottom:.6rem;display:none;line-height:1.6}
+.msg.err{background:#fee;border:1px solid #f5c6c6;color:#a00}
+.msg.warn{background:#fff8e5;border:1px solid #e8d08a;color:#7a5a10}
+.msg button{margin-top:.5rem;margin-right:.4rem;border-radius:8px;padding:.5rem .8rem;font-size:.8rem;font-weight:700;cursor:pointer;
+  font-family:inherit;border:1.5px solid}
+.msg .go{background:var(--accent);border-color:var(--accent);color:#fff}
+.msg .no{background:#fff;border-color:rgba(120,120,120,.5);color:#666}
+.done{background:rgba(45,122,58,.08);border:1.5px solid rgba(45,122,58,.4);border-radius:14px;padding:1.1rem;text-align:center;
+  color:#25602f;margin-bottom:.6rem}
+.done .sum{font-size:.9rem;line-height:1.7;color:var(--text);margin-top:.3rem}
+.done button{margin-top:.8rem}
+.recent-h{font-size:.78rem;font-weight:700;color:var(--text);margin:1rem 0 .4rem}
+.rec{background:rgba(255,252,245,.95);border:1px solid rgba(192,57,43,.18);border-radius:12px;padding:.6rem .8rem;margin-bottom:.4rem;
+  font-size:.78rem;line-height:1.55;color:var(--muted);word-break:break-word}
+.rec b{color:var(--text)}
+.empty{font-size:.82rem;color:var(--muted);text-align:center;padding:1rem 0}
+.spinner{border:3px solid rgba(192,57,43,.15);border-top-color:var(--accent);border-radius:50%;width:36px;height:36px;margin:2rem auto;
+  animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ver{font-size:.62rem;color:var(--muted);text-align:center;margin-top:1.2rem;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo-txt">和美なび</div>
+  <div class="title">🧾 HACCP — zapisy kontrolne / 衛生記録の記入（スタッフ用）</div>
+  <a class="back" href="reservations.html">← Panel personelu / 係員パネルへ</a>
+
+  <!-- ログイン（端末に登録済みなら出ない） -->
+  <div class="card" id="login-card" style="display:none">
+    <div class="error-msg" id="login-err"></div>
+    <label class="form-label">🔑 Hasło personelu / スタッフパスワード</label>
+    <input class="form-input" type="password" id="pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn btn-primary" onclick="login()">Zaloguj / ログイン</button>
+    <div class="login-hint">💡 Po zalogowaniu to urządzenie zapamięta hasło / 一度入れると、この端末では次回から入力不要です</div>
+  </div>
+
+  <div id="loading"><div class="spinner"></div></div>
+  <div class="msg err" id="fatal"></div>
+
+  <div id="app" style="display:none">
+    <div class="tabs">
+      <button class="tab active" id="tab-recall" onclick="setTab('recall')">↩️ Karta wycofania<small>食品回収・返品</small></button>
+      <button class="tab" id="tab-ccp2" onclick="setTab('ccp2')">🌡 Monitoring CCP-2<small>保管温度</small></button>
+    </div>
+
+    <!-- ══════ ① 回収・返品 ══════ -->
+    <div id="pane-recall">
+      <div class="done" id="recall-done" style="display:none"></div>
+      <div id="recall-form">
+        <div class="msg" id="recall-msg"></div>
+
+        <div class="sec">
+          <div class="sec-title">🗓 Data / 日付</div>
+          <div class="chips" id="recall-datechips"></div>
+          <input type="date" class="in gap" id="r-date">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🚚 Dostawca / 仕入先</div>
+          <select class="in" id="r-supplier-sel" onchange="onSel('r-supplier')"></select>
+          <input type="text" class="in gap" id="r-supplier" maxlength="120" placeholder="Nazwa dostawcy / 仕入先名" style="display:none">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">📦 Artykuł i ilość / 品名と数量</div>
+          <input type="text" class="in" id="r-item" maxlength="160" placeholder="Artykuł / 品名">
+          <input type="text" class="in gap" id="r-qty" maxlength="60" placeholder="Ilość / 数量（np. 2 kg, 3 szt.）">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">⚠️ Powód wycofania / 理由</div>
+          <div class="chips" id="reason-chips"></div>
+          <textarea class="in gap" id="r-reason" maxlength="400" placeholder="Powód wycofania / reklamacji, zwrotu / 回収・クレーム・返品の理由"></textarea>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">✅ Decyzja / 判断</div>
+          <div class="chips" id="decision-chips"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🙋 Osoba odpowiedzialna / 担当者（署名の代わり）</div>
+          <select class="in" id="r-person-sel" onchange="onSel('r-person')"></select>
+          <input type="text" class="in gap" id="r-person" maxlength="80" placeholder="Imię i nazwisko / 氏名" style="display:none">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">📝 Uwagi / 備考 <span class="hint">任意</span></div>
+          <input type="text" class="in" id="r-note" maxlength="400" placeholder="Uwagi / 備考">
+        </div>
+
+        <button class="save" id="recall-save" onclick="submitRecall(false)">✅ Zapisz wpis / この内容で記録</button>
+      </div>
+      <div class="recent-h">🕘 Ostatnie wpisy / 最近の記録</div>
+      <div id="recall-recent"></div>
+    </div>
+
+    <!-- ══════ ② 保管温度 ══════ -->
+    <div id="pane-ccp2" style="display:none">
+      <div class="done" id="ccp2-done" style="display:none"></div>
+      <div id="ccp2-form">
+        <div class="msg" id="ccp2-msg"></div>
+
+        <div class="sec">
+          <div class="sec-title">🗓 Data / 日付</div>
+          <div class="chips" id="ccp2-datechips"></div>
+          <input type="date" class="in gap" id="c-date">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🕐 Godzina / 時刻 <span class="hint">8:00 / 17:00（1日2回）</span></div>
+          <div class="chips" id="time-chips"></div>
+          <input type="time" class="in gap" id="c-time">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🙋 Podpis personelu / 担当者（署名の代わり）</div>
+          <select class="in" id="c-person-sel" onchange="onSel('c-person')"></select>
+          <input type="text" class="in gap" id="c-person" maxlength="80" placeholder="Imię i nazwisko / 氏名" style="display:none">
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🌡 Temperatura (°C) / 温度 <span class="hint">測っていない装置は空欄</span></div>
+          <div id="dev-list"></div>
+          <details class="rez" id="rez-box" style="display:none"><summary>➕ Rezerwa / 予備の装置</summary><div id="dev-rez"></div></details>
+          <div class="count" id="dev-count"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">🛠 Uwagi / Działania korygujące <span class="hint">逸脱があれば対応を書く</span></div>
+          <textarea class="in" id="c-note" maxlength="500" placeholder="Zapis odchyleń i podjęte środki / 逸脱の内容と取った対応"></textarea>
+        </div>
+
+        <button class="save" id="ccp2-save" onclick="submitCcp2(false)">✅ Zapisz pomiar / この内容で記録</button>
+      </div>
+      <div class="recent-h">🕘 Ostatnie pomiary / 最近の記録</div>
+      <div id="ccp2-recent"></div>
+    </div>
+  </div>
+  <div class="ver">haccp.html v1.0-haccp-20261207</div>
+</div>
+
+<script>
+// 送り先は reservations.html などと同じ固定のURLだけ（端末ごとの上書きはしない）
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbztP0245VXY7DRrjOQC9m4tu-DWKcGzPwT0QzBNgxfLxgczmYmQYlP8ErEz4umoJ3FN/exec';
+// パスワードは reservations.html / books.html / staff.html と共通のキー（どれか1か所で登録すれば全部で有効）
+let PW = '';
+try { PW = localStorage.getItem('wabi_staff_pw') || ''; } catch (e) {}
+let LISTS = null, TAB = 'recall', BUSY = false;
+const OTHER = '__other__';
+const REASONS = [
+  ['Uszkodzone opakowanie', '包装の破損'],
+  ['Przeterminowany', '期限切れ'],
+  ['Zła temperatura dostawy', '納品時の温度不良'],
+  ['Wada jakościowa', '品質不良'],
+  ['Ciało obce / zanieczyszczenie', '異物・汚染'],
+  ['Wycofanie przez producenta', 'メーカーによる回収']
+];
+const DECISIONS = [['zwrot', '返品'], ['wymiana', '交換'], ['usunięcie', '廃棄']];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return (s == null ? '' : String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad(n){ return ('0' + n).slice(-2); }
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dayOffset(n){ const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+
+/* ── 通信 ── パスワードはURLに載せず、POST本文で送る ── */
+async function post(o){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+  try {
+    const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+function readGAS(read){ return post({ action: 'staffRead', read: read, password: PW }); }
+
+/* ── 起動・ログイン ── */
+function showLogin(msg, ok){
+  $('loading').style.display = 'none'; $('app').style.display = 'none';
+  $('login-card').style.display = 'block';
+  const e = $('login-err');
+  if (msg){ e.textContent = msg; e.style.display = 'block'; } else e.style.display = 'none';
+}
+async function login(){
+  const v = $('pw').value;
+  if (!v){ showLogin('Wpisz hasło / パスワードを入力'); return; }
+  PW = v;
+  const ok = await loadLists();
+  if (ok){ try { localStorage.setItem('wabi_staff_pw', v); localStorage.setItem('wabi_staff_device', '1'); } catch (e) {} }
+}
+async function loadLists(){
+  $('fatal').style.display = 'none';
+  try {
+    const d = await readGAS('haccpLists');
+    if (d.status === 'unauthorized'){
+      // ロック中（5回失敗→15分）は保存値が正しくても弾かれるので、保存したパスワードは消さない
+      const locked = /prób|15分|上限/i.test(d.message || '');
+      if (!locked){ PW = ''; try { localStorage.removeItem('wabi_staff_pw'); } catch (e) {} }
+      showLogin(locked ? d.message : 'Nieprawidłowe hasło / パスワードが違います');
+      return false;
+    }
+    if (d.status !== 'ok'){ fatal(d.message || 'Błąd / エラー'); return false; }
+    LISTS = d; render(); return true;
+  } catch (e) {
+    fatal('⚠️ Błąd połączenia / 通信エラー。ページを再読み込みしてください。');
+    return false;
+  }
+}
+function fatal(m){
+  $('loading').style.display = 'none';
+  const f = $('fatal'); f.textContent = m; f.style.display = 'block';
+}
+
+/* ── 描画 ── */
+function render(){
+  $('login-card').style.display = 'none'; $('loading').style.display = 'none'; $('app').style.display = 'block';
+  fillSelect('r-supplier', LISTS.suppliers, '', 'Wybierz dostawcę / 仕入先を選ぶ', 'Inny dostawca / その他（手入力）');
+  const lastP = savedPerson();
+  fillSelect('r-person', LISTS.people, lastP, 'Wybierz / 選択', 'Inna osoba / その他（手入力）');
+  fillSelect('c-person', LISTS.people, lastP, 'Wybierz / 選択', 'Inna osoba / その他（手入力）');
+  if (!(LISTS.suppliers || []).length){ $('r-supplier-sel').style.display = 'none'; $('r-supplier').style.display = 'block'; }
+  buildChips('reason-chips', REASONS.map((r, i) => '<button type="button" class="chip" onclick="addReason(' + i + ')">' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></button>'));
+  buildChips('decision-chips', DECISIONS.map((d, i) => '<button type="button" class="chip" data-v="' + esc(d[0]) + '" onclick="pickDecision(this)">' + esc(d[0].charAt(0).toUpperCase() + d[0].slice(1)) + '<small>' + esc(d[1]) + '</small></button>'));
+  buildDateChips('recall-datechips', 'r-date'); buildDateChips('ccp2-datechips', 'c-date');
+  $('r-date').value = LISTS.today || dayOffset(0); $('c-date').value = LISTS.today || dayOffset(0);
+  syncDateChips('r-date'); syncDateChips('c-date');
+  buildTimeChips(); buildDevices();
+  renderRecent();
+}
+function buildChips(id, arr){ $(id).innerHTML = arr.join(''); }
+function fillSelect(base, list, selected, ph, otherLabel){
+  const sel = $(base + '-sel');
+  let h = '<option value="">' + esc(ph) + '</option>';
+  (list || []).forEach(n => { h += '<option value="' + esc(n) + '">' + esc(n) + '</option>'; });
+  h += '<option value="' + OTHER + '">' + esc(otherLabel) + '</option>';
+  sel.innerHTML = h;
+  if (selected && (list || []).indexOf(selected) >= 0) sel.value = selected;
+  else if (selected){ sel.value = OTHER; $(base).value = selected; }
+  onSel(base);
+}
+function onSel(base){
+  const o = $(base + '-sel').value === OTHER;
+  $(base).style.display = o ? 'block' : 'none';
+  if (!o && $(base + '-sel').style.display !== 'none') $(base).value = '';
+}
+function selValue(base){
+  const s = $(base + '-sel');
+  if (s.style.display === 'none' || s.value === OTHER) return $(base).value.trim();
+  return s.value;
+}
+function savedPerson(){ try { return localStorage.getItem('wabi_haccp_person') || ''; } catch (e) { return ''; } }
+function savePerson(p){ try { if (p) localStorage.setItem('wabi_haccp_person', p); } catch (e) {} }
+
+function buildDateChips(boxId, inputId){
+  $(boxId).innerHTML =
+    '<button type="button" class="chip" data-d="0" onclick="pickDate(\'' + inputId + '\',0)">Dziś<small>今日</small></button>' +
+    '<button type="button" class="chip" data-d="-1" onclick="pickDate(\'' + inputId + '\',-1)">Wczoraj<small>昨日</small></button>';
+  $(inputId).onchange = () => syncDateChips(inputId);
+}
+function pickDate(inputId, n){ $(inputId).value = dayOffset(n); syncDateChips(inputId); }
+function syncDateChips(inputId){
+  const box = inputId === 'r-date' ? $('recall-datechips') : $('ccp2-datechips');
+  box.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', dayOffset(+c.dataset.d) === $(inputId).value));
+}
+function setTab(t){
+  TAB = t;
+  $('tab-recall').classList.toggle('active', t === 'recall'); $('tab-ccp2').classList.toggle('active', t === 'ccp2');
+  $('pane-recall').style.display = t === 'recall' ? 'block' : 'none'; $('pane-ccp2').style.display = t === 'ccp2' ? 'block' : 'none';
+  window.scrollTo(0, 0);
+}
+
+/* ── ① 回収・返品 ── */
+function addReason(i){
+  const f = $('r-reason'), t = REASONS[i][0];
+  if (f.value.indexOf(t) >= 0) return;
+  f.value = f.value ? f.value.replace(/\s*$/, '') + ', ' + t : t;
+}
+function pickDecision(btn){
+  document.querySelectorAll('#decision-chips .chip').forEach(c => c.classList.toggle('on', c === btn));
+}
+function decisionValue(){ const c = document.querySelector('#decision-chips .chip.on'); return c ? c.dataset.v : ''; }
+
+function box(id, kind, html){
+  const b = $(id); b.className = 'msg ' + kind; b.innerHTML = html; b.style.display = 'block';
+  b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function hideBox(id){ $(id).style.display = 'none'; }
+
+async function submitRecall(force){
+  if (BUSY) return; BUSY = true;
+  const btn = $('recall-save');
+  const p = { action: 'haccpAddRecall', password: PW, force: !!force,
+    date: $('r-date').value, supplier: selValue('r-supplier'), item: $('r-item').value.trim(), qty: $('r-qty').value.trim(),
+    reason: $('r-reason').value.trim(), decision: decisionValue(), person: selValue('r-person'), note: $('r-note').value.trim() };
+  hideBox('recall-msg'); btn.disabled = true; btn.textContent = '⏳ Zapisuję… / 記録中…';
+  try {
+    const d = await post(p);
+    if (d.status === 'confirm'){ box('recall-msg', 'warn', '<b>⚠️ Sprawdź / 確認してください</b><br>' + (d.warnings || []).map(w => '・' + esc(w)).join('<br>') +
+      '<br><button class="go" onclick="submitRecall(true)">Zapisz mimo to / それでも記録する</button><button class="no" onclick="hideBox(\'recall-msg\')">Popraw / 修正する</button>'); return; }
+    if (d.status === 'unauthorized'){ handleAuthLost(d); return; }
+    if (d.status !== 'ok'){ box('recall-msg', 'err', '⚠️ ' + esc(d.message || 'Błąd / エラー')); return; }
+    savePerson(p.person);
+    $('recall-form').style.display = 'none';
+    const dn = $('recall-done'); dn.style.display = 'block';
+    dn.innerHTML = '<div style="font-size:1.6rem">✅</div><div style="font-weight:700">Zapisano / 記録しました</div>' +
+      '<div class="sum">Lp. ' + esc(d.lp) + ' · ' + esc(d.date) + '<br>' + esc(p.item) + ' — ' + esc(p.qty) + '<br>→ ' + esc(p.decision) + '</div>' +
+      '<button class="btn btn-primary" onclick="nextRecall()">➕ Następny wpis / 続けて記入</button>';
+    window.scrollTo(0, 0); refreshRecent();
+  } catch (e) {
+    box('recall-msg', 'err', '⚠️ Błąd połączenia / 通信エラー。<b>zapisano lub nie — sprawdź „Ostatnie wpisy” poniżej / 記録されたかは下の「最近の記録」で確認してください。</b>');
+    refreshRecent();
+  } finally { BUSY = false; btn.disabled = false; btn.textContent = '✅ Zapisz wpis / この内容で記録'; }
+}
+function nextRecall(){
+  ['r-item', 'r-qty', 'r-reason', 'r-note'].forEach(id => $(id).value = '');
+  document.querySelectorAll('#decision-chips .chip').forEach(c => c.classList.remove('on'));
+  $('r-supplier-sel').value = ''; $('r-supplier').value = ''; onSel('r-supplier');
+  if (!(LISTS.suppliers || []).length) $('r-supplier').style.display = 'block';
+  $('recall-done').style.display = 'none'; $('recall-form').style.display = 'block'; hideBox('recall-msg');
+  window.scrollTo(0, 0);
+}
+
+/* ── ② 保管温度 ── */
+function buildTimeChips(){
+  $('time-chips').innerHTML = ['8:00', '17:00'].map(t => '<button type="button" class="chip" data-t="' + t + '" onclick="pickTime(\'' + t + '\')">' + t + '</button>').join('');
+  const now = new Date();
+  pickTime(now.getHours() < 13 ? '8:00' : '17:00');   // 既定は近い方の枠（直せる）
+  $('c-time').onchange = syncTimeChips;
+}
+function pickTime(t){ $('c-time').value = ('0' + t).slice(-5); syncTimeChips(); }
+function syncTimeChips(){
+  const v = $('c-time').value;
+  document.querySelectorAll('#time-chips .chip').forEach(c => c.classList.toggle('on', ('0' + c.dataset.t).slice(-5) === v));
+}
+function devRow(d){
+  const name = d.name ? esc(d.name) : esc(d.label);
+  const sub = d.name ? '<small>' + esc(d.label) + '</small>' : '';
+  return '<div class="dev"><div class="dev-name">' + name + sub + '</div>' +
+    '<input type="text" class="in temp" inputmode="decimal" autocomplete="off" data-no="' + d.no + '" placeholder="°C" oninput="countTemps()" aria-label="' + esc(d.label) + '">' +
+    '<button type="button" class="pm" title="+/−" onclick="flipSign(' + d.no + ')">±</button><span class="u">°C</span></div>';
+}
+function buildDevices(){
+  const main = [], rez = [];
+  (LISTS.devices || []).forEach(d => { (d.no <= 15 || d.name ? main : rez).push(d); });
+  $('dev-list').innerHTML = main.map(devRow).join('');
+  $('dev-rez').innerHTML = rez.map(devRow).join('');
+  $('rez-box').style.display = rez.length ? 'block' : 'none';
+  countTemps();
+}
+function tempInput(no){ return document.querySelector('.temp[data-no="' + no + '"]'); }
+function flipSign(no){
+  const i = tempInput(no); let v = i.value.trim();
+  i.value = v.charAt(0) === '-' ? v.slice(1) : '-' + v; i.focus(); countTemps();
+}
+function countTemps(){
+  const all = document.querySelectorAll('.temp'); let n = 0;
+  all.forEach(i => { if (i.value.trim() !== '') n++; });
+  $('dev-count').textContent = 'Wpisano / 入力済み: ' + n;
+}
+async function submitCcp2(force){
+  if (BUSY) return;
+  const temps = {}; let n = 0, bad = '';
+  document.querySelectorAll('.temp').forEach(i => {
+    const v = i.value.trim().replace(',', '.');
+    if (v === '') return;
+    if (!/^-?\d{1,3}(\.\d{1,2})?$/.test(v)){ bad = bad || i.getAttribute('aria-label'); return; }
+    temps[i.dataset.no] = v; n++;
+  });
+  if (bad){ box('ccp2-msg', 'err', '⚠️ Nieprawidłowa temperatura / 温度が数字ではありません: ' + esc(bad)); return; }
+  if (!n){ box('ccp2-msg', 'err', '⚠️ Wpisz co najmniej jedną temperaturę / 温度を1つ以上入力してください'); return; }
+  BUSY = true;
+  const btn = $('ccp2-save');
+  const p = { action: 'haccpAddMonitoring', password: PW, force: !!force, date: $('c-date').value, time: $('c-time').value,
+    person: selValue('c-person'), temps: temps, note: $('c-note').value.trim() };
+  hideBox('ccp2-msg'); btn.disabled = true; btn.textContent = '⏳ Zapisuję… / 記録中…';
+  try {
+    const d = await post(p);
+    if (d.status === 'confirm'){ box('ccp2-msg', 'warn', '<b>⚠️ Sprawdź / 確認してください</b><br>' + (d.warnings || []).map(w => '・' + esc(w)).join('<br>') +
+      '<br><button class="go" onclick="submitCcp2(true)">Zapisz mimo to / それでも記録する</button><button class="no" onclick="hideBox(\'ccp2-msg\')">Popraw / 修正する</button>'); return; }
+    if (d.status === 'unauthorized'){ handleAuthLost(d); return; }
+    if (d.status !== 'ok'){ box('ccp2-msg', 'err', '⚠️ ' + esc(d.message || 'Błąd / エラー')); return; }
+    savePerson(p.person);
+    $('ccp2-form').style.display = 'none';
+    const dn = $('ccp2-done'); dn.style.display = 'block';
+    dn.innerHTML = '<div style="font-size:1.6rem">✅</div><div style="font-weight:700">Zapisano / 記録しました</div>' +
+      '<div class="sum">' + esc(d.date) + ' · ' + esc(d.time) + ' · ' + esc(d.count) + ' × °C</div>' +
+      '<button class="btn btn-primary" onclick="nextCcp2()">➕ Następny pomiar / 続けて記入</button>';
+    window.scrollTo(0, 0); refreshRecent();
+  } catch (e) {
+    box('ccp2-msg', 'err', '⚠️ Błąd połączenia / 通信エラー。<b>zapisano lub nie — sprawdź „Ostatnie pomiary” poniżej / 記録されたかは下の「最近の記録」で確認してください。</b>');
+    refreshRecent();
+  } finally { BUSY = false; btn.disabled = false; btn.textContent = '✅ Zapisz pomiar / この内容で記録'; }
+}
+function nextCcp2(){
+  document.querySelectorAll('.temp').forEach(i => i.value = '');
+  $('c-note').value = ''; countTemps();
+  $('ccp2-done').style.display = 'none'; $('ccp2-form').style.display = 'block'; hideBox('ccp2-msg');
+  window.scrollTo(0, 0);
+}
+
+function handleAuthLost(d){
+  const locked = /prób|15分|上限/i.test(d.message || '');
+  if (!locked){ PW = ''; try { localStorage.removeItem('wabi_staff_pw'); } catch (e) {} }
+  showLogin(d.message || 'Nieprawidłowe hasło / パスワードが違います');
+}
+
+/* ── 最近の記録 ── */
+async function refreshRecent(){
+  try { const d = await readGAS('haccpLists'); if (d && d.status === 'ok'){ LISTS.recentRecall = d.recentRecall; LISTS.recentCcp2 = d.recentCcp2; renderRecent(); } } catch (e) {}
+}
+function renderRecent(){
+  const a = LISTS.recentRecall || [], b = LISTS.recentCcp2 || [];
+  $('recall-recent').innerHTML = a.length ? a.map(r =>
+    '<div class="rec"><b>Lp. ' + esc(r.lp) + ' · ' + esc(r.date) + '</b> · ' + esc(r.supplier) + '<br>' + esc(r.item) + ' — ' + esc(r.qty) +
+    '<br>' + esc(r.reason) + ' → <b>' + esc(r.decision) + '</b> · ' + esc(r.person) + (r.note ? '<br>📝 ' + esc(r.note) : '') + '</div>').join('')
+    : '<div class="empty">Brak wpisów / まだ記録はありません</div>';
+  $('ccp2-recent').innerHTML = b.length ? b.map(r =>
+    '<div class="rec"><b>' + esc(r.date) + ' ' + esc(r.time) + '</b> · ' + esc(r.person) + '<br>' +
+    r.temps.map(t => 'nr ' + esc(t.no) + ': <b>' + esc(t.v) + '°</b>').join(' · ') + (r.note ? '<br>🛠 ' + esc(r.note) : '') + '</div>').join('')
+    : '<div class="empty">Brak pomiarów / まだ記録はありません</div>';
+}
+
+if (PW) loadLists(); else showLogin();
+</script>
+</body>
+</html>
