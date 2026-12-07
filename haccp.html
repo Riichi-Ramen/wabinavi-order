@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- haccp.html ・ v1.1-haccp-20261207 -->
+<!-- haccp.html ・ v1.2-haccp-20261207 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -184,7 +184,7 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
         </div>
 
         <div class="sec">
-          <div class="sec-title">🕐 Godzina / 時刻 <span class="hint">8:00 / 17:00（1日2回）</span></div>
+          <div class="sec-title">🕐 Godzina / 時刻 <span class="hint">11:00 / 19:00（1日2回）</span></div>
           <div class="chips" id="time-chips"></div>
           <input type="time" class="in gap" id="c-time">
         </div>
@@ -213,7 +213,7 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
       <div id="ccp2-recent"></div>
     </div>
   </div>
-  <div class="ver">haccp.html v1.1-haccp-20261207</div>
+  <div class="ver">haccp.html v1.2-haccp-20261207</div>
 </div>
 
 <script>
@@ -408,9 +408,9 @@ function nextRecall(){
 
 /* ── ② 保管温度 ── */
 function buildTimeChips(){
-  $('time-chips').innerHTML = ['8:00', '17:00'].map(t => '<button type="button" class="chip" data-t="' + t + '" onclick="pickTime(\'' + t + '\')">' + t + '</button>').join('');
+  $('time-chips').innerHTML = ['11:00', '19:00'].map(t => '<button type="button" class="chip" data-t="' + t + '" onclick="pickTime(\'' + t + '\')">' + t + '</button>').join('');
   const now = new Date();
-  pickTime(now.getHours() < 13 ? '8:00' : '17:00');   // 既定は近い方の枠（直せる）
+  pickTime(now.getHours() < 15 ? '11:00' : '19:00');   // 既定は近い方の枠（直せる）
   $('c-time').onchange = syncTimeChips;
 }
 function pickTime(t){ $('c-time').value = ('0' + t).slice(-5); syncTimeChips(); }
