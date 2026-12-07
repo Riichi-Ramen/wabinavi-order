@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- haccp.html ・ v1.0-haccp-20261207 -->
+<!-- haccp.html ・ v1.1-haccp-20261207 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -133,8 +133,14 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
 
         <div class="sec">
           <div class="sec-title">📦 Artykuł i ilość / 品名と数量</div>
-          <input type="text" class="in" id="r-item" maxlength="160" placeholder="Artykuł / 品名">
-          <input type="text" class="in gap" id="r-qty" maxlength="60" placeholder="Ilość / 数量（np. 2 kg, 3 szt.）">
+          <input type="text" class="in" id="r-item" maxlength="160" list="r-item-list" autocomplete="off" placeholder="Artykuł — wybierz z listy lub wpisz / 品名（候補から選ぶか手入力）">
+          <datalist id="r-item-list"></datalist>
+          <div style="display:flex;gap:.5rem" class="gap">
+            <input type="text" class="in" id="r-qty" maxlength="8" inputmode="decimal" autocomplete="off" placeholder="Ilość / 数量" style="flex:1;min-width:0">
+            <select class="in" id="r-unit" style="flex:0 0 7rem" aria-label="Jednostka / 単位">
+              <option value="kg">kg</option><option value="szt.">szt. (個)</option><option value="opak.">opak. (袋)</option>
+            </select>
+          </div>
         </div>
 
         <div class="sec">
@@ -207,7 +213,7 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
       <div id="ccp2-recent"></div>
     </div>
   </div>
-  <div class="ver">haccp.html v1.0-haccp-20261207</div>
+  <div class="ver">haccp.html v1.1-haccp-20261207</div>
 </div>
 
 <script>
@@ -284,6 +290,7 @@ function fatal(m){
 /* ── 描画 ── */
 function render(){
   $('login-card').style.display = 'none'; $('loading').style.display = 'none'; $('app').style.display = 'block';
+  fillItemList();
   fillSelect('r-supplier', LISTS.suppliers, '', 'Wybierz dostawcę / 仕入先を選ぶ', 'Inny dostawca / その他（手入力）');
   const lastP = savedPerson();
   fillSelect('r-person', LISTS.people, lastP, 'Wybierz / 選択', 'Inna osoba / その他（手入力）');
@@ -356,11 +363,20 @@ function box(id, kind, html){
 }
 function hideBox(id){ $(id).style.display = 'none'; }
 
+function qtyValue(){
+  const n = $('r-qty').value.trim().replace(',', '.');
+  return n && isFinite(Number(n)) && Number(n) > 0 ? n + ' ' + $('r-unit').value : '';
+}
+function fillItemList(){
+  const list = (LISTS && LISTS.items && LISTS.items.length) ? LISTS.items :
+    ['Jajka','Kiełki fasoli','Pak choi','Imbir','Czosnek','Tofu','Wieprzowina – karkówka','Wieprzowina – mielone','Wieprzowina – porcja','Piwo','Pepsi'];
+  $('r-item-list').innerHTML = list.map(x => '<option value="' + esc(x) + '"></option>').join('');
+}
 async function submitRecall(force){
   if (BUSY) return; BUSY = true;
   const btn = $('recall-save');
   const p = { action: 'haccpAddRecall', password: PW, force: !!force,
-    date: $('r-date').value, supplier: selValue('r-supplier'), item: $('r-item').value.trim(), qty: $('r-qty').value.trim(),
+    date: $('r-date').value, supplier: selValue('r-supplier'), item: $('r-item').value.trim(), qty: qtyValue(),
     reason: $('r-reason').value.trim(), decision: decisionValue(), person: selValue('r-person'), note: $('r-note').value.trim() };
   hideBox('recall-msg'); btn.disabled = true; btn.textContent = '⏳ Zapisuję… / 記録中…';
   try {
@@ -382,7 +398,7 @@ async function submitRecall(force){
   } finally { BUSY = false; btn.disabled = false; btn.textContent = '✅ Zapisz wpis / この内容で記録'; }
 }
 function nextRecall(){
-  ['r-item', 'r-qty', 'r-reason', 'r-note'].forEach(id => $(id).value = '');
+  ['r-item', 'r-qty', 'r-reason', 'r-note'].forEach(id => $(id).value = ''); $('r-unit').value = 'kg';
   document.querySelectorAll('#decision-chips .chip').forEach(c => c.classList.remove('on'));
   $('r-supplier-sel').value = ''; $('r-supplier').value = ''; onSel('r-supplier');
   if (!(LISTS.suppliers || []).length) $('r-supplier').style.display = 'block';

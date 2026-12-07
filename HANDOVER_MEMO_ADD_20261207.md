@@ -29,3 +29,9 @@
 
 ## 印刷判断
 印刷不要（マニュアルはHACCP節の追加のみ。厨房掲示用の頁は変更なし）。
+
+## 追記（同日・v10.62 / haccp.html v1.1 / マニュアル v8.42）
+- 品名：入力欄に候補（datalist）＋手入力可。候補は 45_Haccp.gs の HACCP_ITEMS_（Jajka, Kiełki fasoli, Pak choi, Imbir, Czosnek, Tofu, Wieprzowina – karkówka/mielone/porcja, Piwo, Pepsi）。haccpLists が items で返す。増やすときはここを直す。
+- 数量：数字欄＋単位（kg / szt. / opak.）→「3.5 szt.」の文字で保存。
+- 日付：フォームは今日が自動入力、日付欄のカレンダーで変更可（変更なし）。
+- シート側：新メニュー「HACCP: przygotuj arkusz」（haccpSetupSheet）を一度実行すると、Karta wycofania の B列＝日付カレンダー、D列＝品名の候補（手入力も可）になる。**要・店主の実行**。シートを開いた時に日付を自動で入れる機能は無い（スクリプトがこのシートに紐づいていないため）。日付の自動入力は記入フォーム側。
