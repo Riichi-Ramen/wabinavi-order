@@ -216,8 +216,8 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
 
         <div id="abn-form" style="display:none">
           <div class="sec abn">
-            <div class="sec-title">🔢 Które urządzenie? / どの冷蔵庫・冷凍庫？ <span class="hint">番号 1〜19</span></div>
-            <input type="text" class="in" id="a-unit" inputmode="numeric" maxlength="2" placeholder="nr (1–19)" autocomplete="off" oninput="onUnit()">
+            <div class="sec-title">🔢 Które urządzenie? / どの冷蔵庫・冷凍庫？ <span class="hint">番号 1〜22</span></div>
+            <input type="text" class="in" id="a-unit" inputmode="numeric" maxlength="2" placeholder="nr (1–22)" autocomplete="off" oninput="onUnit()">
             <div class="unitname" id="a-unitname"></div>
           </div>
 
@@ -241,7 +241,7 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
       <div id="ccp2-recent"></div>
     </div>
   </div>
-  <div class="ver">haccp.html v2.0-okng-20261209</div>
+  <div class="ver">haccp.html v2.1-okng-20261209</div>
 </div>
 
 <script>
@@ -449,7 +449,7 @@ function syncTimeChips(){
 function onUnit(){
   const n = parseInt($('a-unit').value.replace(/\D/g, ''), 10);
   const d = (LISTS.devices || []).filter(x => x.no === n)[0];
-  $('a-unitname').textContent = d ? (d.name ? d.name + ' · ' : '') + d.label : '';
+  $('a-unitname').textContent = d ? (d.name ? d.name + ' · ' : '') + d.label : (n >= 1 && n <= 22 ? 'nr ' + n : '');
 }
 function chipHtml(arr, kind){
   return arr.map((t, i) => '<button type="button" class="chip multi" data-i="' + i + '" onclick="this.classList.toggle(\'on\')">' + esc(t[0].charAt(0).toUpperCase() + t[0].slice(1)) + '<small>' + esc(t[1]) + '</small></button>').join('');
@@ -503,7 +503,7 @@ async function submitOk(){
 async function submitAbn(){
   const unit = $('a-unit').value.replace(/\D/g, '');
   const n = parseInt(unit, 10);
-  if (!(n >= 1 && n <= 19)){ box('ccp2-msg', 'err', '⚠️ Podaj numer urządzenia (1–19) / 冷蔵庫・冷凍庫の番号（1〜19）を入力してください'); $('a-unit').focus(); return; }
+  if (!(n >= 1 && n <= 22)){ box('ccp2-msg', 'err', '⚠️ Podaj numer urządzenia (1–22) / 冷蔵庫・冷凍庫の番号（1〜22）を入力してください'); $('a-unit').focus(); return; }
   const tr = picked('trouble-chips'), tx = $('a-text').value.trim();
   if (!tr.length && !tx){ box('ccp2-msg', 'err', '⚠️ Wybierz lub wpisz problem / トラブル（状況）を選ぶか書いてください'); return; }
   const ac = picked('action-chips');
