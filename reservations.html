@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v1.9-sanepid-20261207 -->
+<!-- reservations.html ・ v2.0-fast-20261209 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -166,6 +166,12 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 .sanepid-btn{font-family:inherit;cursor:pointer;background:#fff;border:2px solid #c8a96e;border-radius:12px;padding:.35rem .7rem;
   color:#2c1810;font-weight:800;font-size:.78rem;line-height:1.3;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.12);min-height:3.4rem}
 .sanepid-btn small{display:block;font-weight:400;font-size:.64rem;color:var(--muted)}
+/* 2026-12-09 高速化：操作は押した瞬間に画面へ反映（保存中は薄く表示）。通信の結果は下の帯で知らせる */
+.res.saving{opacity:.62}
+.res.saving .mini{pointer-events:none}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:92vw;background:#7a1d12;color:#fff;
+  font-size:.82rem;font-weight:700;border-radius:10px;padding:.65rem .9rem;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:50;display:none;line-height:1.5}
+.spin-note{font-size:.72rem;color:var(--muted);text-align:center;margin-top:-1.2rem;margin-bottom:1.5rem}
 </style>
 </head>
 <body>
@@ -200,7 +206,7 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <button class="tab" id="tab-all" onclick="setRange('all')">🗂 Wszystkie / 全件</button>
   </div>
   <div class="summary">
-    <span id="sum-text"></span>
+    <span><span id="sum-text"></span> <small id="sync-note" style="color:var(--warn);font-weight:700"></small></span>
     <button class="refresh" onclick="load()">🔄 Odśwież / 更新</button>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;max-width:560px;margin:.2rem 0 .3rem">
@@ -228,7 +234,8 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <button type="button" class="qk-b" style="flex:1" onclick="openSheet_('cooking')">📊 Arkusz stanu<small>調理・配膳の状況シート</small></button>
     <a class="qk-b" style="flex:1" href="kitchen.html" target="_blank" rel="noopener">🍳 Aplikacja kuchni<small>キッチン専用アプリ</small></a>
   </div>
-  <div id="list-area"><div class="spinner"></div></div>
+  <div id="list-area"><div class="spinner"></div><div class="spin-note">読み込み中… / Ładowanie…</div></div>
+<div id="toast"></div>
 </div>
 
 <div id="delivery-panel" style="display:none;width:100%;max-width:680px;flex-direction:column;align-items:center">
@@ -345,7 +352,7 @@ var DEVICE_RELEASED = false;
     var rel = new URLSearchParams(location.search).get('staff') === '0';
     var m = /(?:^|[#&])k=([^&]*)/.exec(location.hash || '');
     if (rel){
-      ['wabi_staff_device','wabi_staff_pw','wabi_staff_pw_saved'].forEach(function(k){ localStorage.removeItem(k); });
+      ['wabi_staff_device','wabi_staff_pw','wabi_staff_pw_saved','wabi_resv_cache'].forEach(function(k){ localStorage.removeItem(k); });
       history.replaceState(null, '', location.pathname);
       DEVICE_RELEASED = true;
     } else if (m && m[1]){
@@ -361,7 +368,16 @@ let PW = '';
 try { PW = localStorage.getItem('wabi_staff_pw') || ''; } catch (e) {}
 let RANGE = 'today';
 let TODAY = '';
-let LOAD_FAIL = '';   // load() が false のとき：'auth'＝パスワードが通らない / 'net'＝通信できない
+let LOAD_FAIL = '';
+// 2026-12-09 高速化：一覧は「今日以降」を1回だけ読み、今日／今後／カレンダー／日付タップはその写し(DATA)から切り出す。
+//   （以前は一覧とカレンダー用に毎回2回読み、カレンダーは全期間の履歴を丸ごと取っていた）
+let DATA = [], DATA_RANGE = '', DATA_AT = 0, LOAD_SEQ = 0, PENDING = 0, REFRESH_T = null, FLUSH_T = null;
+const SAVING = {};
+// 当日分の一覧を端末に控え、次に開いたときまず控えを即表示してから裏で最新に更新する。
+//   控えは同じ日のうちだけ有効（翌日は捨てる）。端末登録の解除・パスワード不一致でも消す。
+//   使いたくないときは false に。
+const LIST_CACHE_ON = true;
+const LC_KEY = 'wabi_resv_cache';   // load() が false のとき：'auth'＝パスワードが通らない / 'net'＝通信できない
 
 async function login(){
   const pw = document.getElementById('pw').value;
@@ -381,6 +397,7 @@ async function autoLogin(){
   const panel = document.getElementById('panel');
   card.style.display = 'none';
   panel.style.display = 'flex';
+  restoreCache_();   // 当日の控えがあれば先に出す（裏で最新に更新）
   const ok = await load(true);
   if (!ok && LOAD_FAIL === 'auth'){
     panel.style.display = 'none';
@@ -402,15 +419,16 @@ function setRange(r){
   RANGE = r;
   ['today','upcoming','all'].forEach(x =>
     document.getElementById('tab-'+x).classList.toggle('active', x === r));
-  load();
+  if (r === 'all' && DATA_RANGE !== 'all'){ load(); return; }   // 全件だけは別に読む
+  if (DATA_AT){ renderAll_(); refreshIfStale_(20); } else load();
 }
 // 📆 2週間カレンダー（今日を先頭に14日間。日をタップすると、その日の一覧）
 function calDay_(date){
   RANGE = date;
   ['today','upcoming','all'].forEach(x => document.getElementById('tab-'+x).classList.remove('active'));
-  load();
+  if (DATA_AT){ renderAll_(); refreshIfStale_(20); } else load();
 }
-// 常時表示（隠す／表示の切替は端末に記憶）。一覧のタブとは独立して、3週間ぶんを別に読む。
+// 常時表示（隠す／表示の切替は端末に記憶）
 let CAL_HIDDEN = false;
 try { CAL_HIDDEN = localStorage.getItem('wabi_cal_hidden') === '1'; } catch (e) {}
 function applyCalVisibility_(){
@@ -424,15 +442,52 @@ function toggleCal_(){
   CAL_HIDDEN = !CAL_HIDDEN;
   try { localStorage.setItem('wabi_cal_hidden', CAL_HIDDEN ? '1' : '0'); } catch (e) {}
   applyCalVisibility_();
-  if (!CAL_HIDDEN) loadCal_();
+  if (!CAL_HIDDEN) renderCal_(DATA, TODAY);
 }
-async function loadCal_(){
-  if (CAL_HIDDEN || !PW) return;
-  try{
-    const d = await (await staffRead_(GAS_URL + '?action=getReservations&password=' + encodeURIComponent(PW) + '&range=all')).json();
-    if (d && d.status === 'ok') renderCal_(d.reservations || [], d.today || TODAY);
-  }catch(e){}
+// 手元の写し(DATA)から、いまのタブに出す分を切り出す
+function viewList_(){
+  if (RANGE === 'all') return DATA;
+  const base = DATA.filter(r => r.date >= TODAY);
+  if (RANGE === 'upcoming') return base;
+  if (RANGE === 'today') return base.filter(r => r.date === TODAY);
+  return base.filter(r => r.date === RANGE);
 }
+function renderAll_(){
+  render(viewList_());
+  if (!CAL_HIDDEN) renderCal_(DATA, TODAY);
+}
+function setSync_(m){ const e = document.getElementById('sync-note'); if (e) e.textContent = m || ''; }
+let toastT_ = null;
+function toast_(m){
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = m; t.style.display = 'block';
+  clearTimeout(toastT_); toastT_ = setTimeout(() => { t.style.display = 'none'; }, 6000);
+}
+function refreshIfStale_(sec){ if (!PENDING && Date.now() - DATA_AT > sec * 1000) load(); }
+function scheduleRefresh_(){
+  clearTimeout(REFRESH_T);
+  REFRESH_T = setTimeout(() => { if (!PENDING) load(); }, 2500);   // 操作が落ち着いたら、裏でそっと最新にそろえる
+}
+function saveCache_(){
+  if (!LIST_CACHE_ON) return;
+  try {
+    localStorage.setItem(LC_KEY, JSON.stringify({ day: ymd(new Date()), today: TODAY, at: Date.now(),
+      list: DATA.filter(r => r.date >= TODAY) }));
+  } catch (e) {}
+}
+function clearCache_(){ try { localStorage.removeItem(LC_KEY); } catch (e) {} }
+function restoreCache_(){
+  if (!LIST_CACHE_ON) return;
+  try {
+    const c = JSON.parse(localStorage.getItem(LC_KEY) || 'null');
+    if (!c) return;
+    if (c.day === ymd(new Date()) && Array.isArray(c.list) && c.today){
+      TODAY = c.today; DATA = c.list; DATA_RANGE = 'upcoming'; DATA_AT = c.at || 1;
+      renderAll_(); setSync_('⏳ 更新中… / Odświeżam…');
+    } else clearCache_();   // 翌日以降の控えは使わない
+  } catch (e) { clearCache_(); }
+}
+
 function renderCal_(list, today){
   const area = document.getElementById('cal-grid');
   const act = hideDupCancelled_(list).filter(r => statusClass(r.status) !== 'grey');
@@ -475,10 +530,14 @@ async function loadWkCode_(){
 }
 
 async function load(silentAuth){
+  const want = (RANGE === 'all') ? 'all' : 'upcoming';
+  const seq = ++LOAD_SEQ;
   const area = document.getElementById('list-area');
-  area.innerHTML = '<div class="spinner"></div>';
+  const haveView = !!DATA_AT && (want === 'upcoming' || DATA_RANGE === 'all');
+  if (!haveView) area.innerHTML = '<div class="spinner"></div><div class="spin-note">読み込み中… / Ładowanie…</div>';
+  else setSync_('⏳ 更新中… / Odświeżam…');
   try{
-    const url = GAS_URL + '?action=getReservations&password=' + encodeURIComponent(PW) + '&range=' + RANGE;
+    const url = GAS_URL + '?action=getReservations&password=' + encodeURIComponent(PW) + '&range=' + want;
     const d = await (await staffRead_(url)).json();
     if (d.status === 'unauthorized'){
       LOAD_FAIL = 'auth';
@@ -489,6 +548,7 @@ async function load(silentAuth){
         PW = '';
         try { localStorage.removeItem('wabi_staff_pw'); } catch (e) {}
       }
+      clearCache_(); DATA = []; DATA_RANGE = ''; DATA_AT = 0; setSync_('');
       if (silentAuth) showLoginErr(locked ? d.message : 'Nieprawidłowe hasło / パスワードが違います');
       else location.reload();
       area.innerHTML = '';
@@ -497,14 +557,19 @@ async function load(silentAuth){
     LOAD_FAIL = '';
     showTopRow_();
     loadWkCode_();
+    // 操作の送信中や、より新しい読み込みがあるときは、この結果で画面を上書きしない（押した結果が一瞬戻るのを防ぐ）
+    if (seq !== LOAD_SEQ || PENDING > 0){ return true; }
     TODAY = d.today;
-    render(d.reservations || []);
-    loadCal_();
+    DATA = d.reservations || []; DATA_RANGE = want; DATA_AT = Date.now();
+    saveCache_();
+    renderAll_();
+    setSync_('');
     if (!staffNamesLoaded){ staffNamesLoaded = true; loadStaffNames(); }
     return true;
   }catch(e){
     LOAD_FAIL = 'net';
-    area.innerHTML = '<p class="empty">⚠️ Błąd połączenia / 通信エラー</p>';
+    if (haveView) setSync_('⚠️ 通信エラー・前回の表示です / Błąd połączenia');
+    else area.innerHTML = '<p class="empty">⚠️ Błąd połączenia / 通信エラー（🔄 で再試行）</p>';
     return false;
   }
 }
@@ -573,11 +638,12 @@ function histBadge(r){
 function resCard(r){
   const sc = statusClass(r.status);
   const cancelled = sc === 'grey';
-  return `<div class="res ${cancelled ? 'cancelled' : ''}">
+  const sv = !!SAVING[r.id];
+  return `<div class="res ${cancelled ? 'cancelled' : ''}${sv ? ' saving' : ''}">
     <div class="res-top">
       <span class="res-time">🕐 ${esc(r.time)}</span>
       <span class="res-guests">👥 ${esc(r.guests)}</span>
-      <span class="res-status ${sc}">${esc(r.status)}</span>
+      <span class="res-status ${sc}">${esc(r.status)}${sv ? ' ⏳' : ''}</span>
     </div>
     <div class="res-name">${esc(r.name)}
       ${r.memberId ? `<span class="member-badge">⭐ ${esc(r.memberRank)} ${esc(r.memberId)}</span>` : ''}
@@ -598,27 +664,57 @@ function resCard(r){
   </div>`;
 }
 
-async function postGAS(payload){
-  const res = await fetch(GAS_URL, { method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(payload) });
-  return res.json();
+async function postGAS(payload, ms){
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 30000);
+  try{
+    const res = await fetch(GAS_URL, { method:'POST', signal: ac.signal,
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload) });
+    return await res.json();
+  } finally { clearTimeout(t); }
 }
 
-async function op(id, action){
-  await postGAS({ action:'staffReservation', password: PW, id, op: action });
-  load();
+// 2026-12-09 高速化：来店済・No-show・取消・メモは「押した瞬間に画面へ反映」→ 裏で送信 → 失敗したら元に戻して知らせる。
+//   以前は送信の完了を待って一覧を読み直していたため、その間ずっとぐるぐる表示だった。
+const ST_LABEL = { arrived:'🍜 来店済 / Zrealizowana', noshow:'👻 No-show', cancel:'❌ キャンセル / Anulowana' };
+async function staffOp_(id, extra, patch){
+  if (SAVING[id]) return;                       // 同じ予約の連打は無視
+  const r = DATA.find(x => x.id === id);
+  if (!r) return;
+  const back = { status: r.status, memo: r.memo };
+  patch(r);
+  SAVING[id] = 1; PENDING++; renderAll_();
+  let ok = false, msg = '';
+  try{
+    const d = await postGAS(Object.assign({ action:'staffReservation', password: PW, id: id, defer: true }, extra), 25000);
+    ok = !!d && d.status === 'ok';
+    if (!ok) msg = (d && d.message) || '';
+  }catch(e){ msg = ''; }
+  delete SAVING[id]; PENDING--;
+  if (!ok){
+    r.status = back.status; r.memo = back.memo;  // 元に戻す
+    toast_('⚠️ 保存できませんでした。もう一度押してください / Nie zapisano — spróbuj ponownie' + (msg ? '\n' + msg : ''));
+  } else {
+    flushSoon_();
+  }
+  renderAll_();
+  scheduleRefresh_();
 }
-async function opCancel(id, name){
+// 本日シート・メールの処理を動かす合図（トリガー作成は数秒かかるので、操作の応答とは別に送る）
+function flushSoon_(){
+  clearTimeout(FLUSH_T);
+  FLUSH_T = setTimeout(() => { postGAS({ action:'staffReservation', password: PW, op:'flush' }, 20000).catch(() => {}); }, 700);
+}
+
+function op(id, action){ return staffOp_(id, { op: action }, r => { r.status = ST_LABEL[action]; }); }
+function opCancel(id, name){
   if (!confirm('Anulować rezerwację? / この予約を取り消しますか？\n' + name + ' (' + id + ')\n※お客様にキャンセルメールが送信されます')) return;
-  await postGAS({ action:'staffReservation', password: PW, id, op:'cancel' });
-  load();
+  return staffOp_(id, { op:'cancel' }, r => { r.status = ST_LABEL.cancel; });
 }
-async function memo(id){
+function memo(id){
   const m = prompt('Notatka / スタッフメモ:');
   if (m === null) return;
-  await postGAS({ action:'staffReservation', password: PW, id, memo: m });
-  load();
+  return staffOp_(id, { memo: m }, r => { r.memo = String(m).slice(0, 500); });
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -839,7 +935,10 @@ function staffRead_(url){
   const u = new URL(url, location.href);
   const o = { action:'staffRead', read:u.searchParams.get('action') };
   u.searchParams.forEach(function(v,k){ if(k!=='action' && k!=='_') o[k]=v; });
-  return fetch(u.origin + u.pathname, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(o) });
+  // 2026-12-09：応答が来ないときに、ぐるぐるが永久に続かないよう30秒で打ち切る
+  const ac = new AbortController(), t = setTimeout(function(){ ac.abort(); }, 30000);
+  return fetch(u.origin + u.pathname, { method:'POST', signal: ac.signal, headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(o) })
+    .then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
 }
 async function loadStaffNames(){
   try{
