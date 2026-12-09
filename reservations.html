@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.0-fast-20261209 -->
+<!-- reservations.html ・ v2.1-haccp-20261209 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -172,6 +172,27 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 #toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:92vw;background:#7a1d12;color:#fff;
   font-size:.82rem;font-weight:700;border-radius:10px;padding:.65rem .9rem;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:50;display:none;line-height:1.5}
 .spin-note{font-size:.72rem;color:var(--muted);text-align:center;margin-top:-1.2rem;margin-bottom:1.5rem}
+
+/* 2026-12-09 HACCP 正常／異常の申告（SANEPIDボタンから。haccp.html を開かず、この画面の中で完結） */
+#hc-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;align-items:flex-start;justify-content:center;overflow:auto;padding:.8rem}
+.hc-box{background:#fffaf0;border-radius:16px;max-width:520px;width:100%;padding:1rem;box-shadow:0 8px 30px rgba(0,0,0,.35);color:#2c1810}
+.hc-box h3{font-size:.95rem;color:#c0392b;margin-bottom:.6rem}
+.hc-box .hc-l{font-size:.72rem;color:var(--muted);margin:.7rem 0 .3rem;font-weight:700}
+.hc-box select,.hc-box input,.hc-box textarea{width:100%;font-family:inherit;font-size:1rem;padding:.6rem .7rem;border:1.5px solid rgba(192,57,43,.3);border-radius:10px;background:#fff;color:#2c1810}
+.hc-chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.hc-chip{font-family:inherit;cursor:pointer;padding:.5rem .7rem;border-radius:10px;border:1.5px solid rgba(180,140,110,.5);background:#fff;font-size:.82rem;font-weight:700;color:#2c1810;line-height:1.15}
+.hc-chip small{display:block;font-size:.62rem;font-weight:400;color:var(--muted)}
+.hc-chip.on{background:#c0392b;border-color:#c0392b;color:#fff}.hc-chip.on small{color:#fde}
+.hc-okng{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
+.hc-big{font-family:inherit;cursor:pointer;padding:1.2rem .4rem;border-radius:14px;border:2px solid;font-size:1.1rem;font-weight:800;line-height:1.3}
+.hc-big small{display:block;font-size:.7rem;font-weight:500}
+.hc-big.ok{background:#2d7a3a;border-color:#2d7a3a;color:#fff}.hc-big.ng{background:#fff;border-color:#c0392b;color:#c0392b}
+.hc-big:disabled,.hc-save:disabled{opacity:.55}
+.hc-save{width:100%;margin-top:.8rem;padding:.9rem;border:none;border-radius:12px;background:#c0392b;color:#fff;font-family:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.hc-sub{width:100%;margin-top:.6rem;padding:.6rem;border-radius:10px;border:1.5px solid rgba(120,120,120,.5);background:#fff;color:#555;font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
+#hc-msg{display:none;margin-top:.7rem;padding:.6rem .7rem;border-radius:10px;font-size:.82rem;line-height:1.6}
+#hc-msg.err{background:#fee;border:1px solid #f5c6c6;color:#a00}
+#hc-msg.ok{background:rgba(45,122,58,.1);border:1px solid rgba(45,122,58,.4);color:#25602f}
 </style>
 </head>
 <body>
@@ -180,7 +201,7 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 <div class="title">📋 Rezerwacje — panel personelu / 予約一覧（スタッフ用）</div>
 <div id="top-row">
   <div id="wk-code"><img class="lg" src="wabinavi_logo.jpg" alt="和美なび WABI NAVI"><div class="l">🔑 Kod tygodnia<br>今週のコード</div><div class="c" id="wk-code-v">----</div></div>
-  <button type="button" class="sanepid-btn" id="sanepid-btn" onclick="openSheet_('sanepid')">🏛 SANEPID-Kontroli<small>衛生検査・HACCP記録シート</small></button>
+  <button type="button" class="sanepid-btn" id="sanepid-btn" onclick="openHaccp_()">🏛 SANEPID / HACCP<small>冷蔵庫・冷凍庫 正常／異常・記録シート</small></button>
 </div>
 
 <!-- ログイン -->
@@ -226,7 +247,6 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <button type="button" class="qk-b" onclick="openSheet_('menu')">📋 Menu<small>商品メニュー</small></button>
     <button type="button" class="qk-b" onclick="openSheet_('price')">💰 Ceny<small>価格変更</small></button>
     <button type="button" class="qk-b" onclick="openSheet_('ads')">📣 Kampanie<small>広告カレンダー</small></button>
-    <a class="qk-b" href="haccp.html" target="_blank" rel="noopener">🌡 HACCP zapisy<small>回収・保管温度の記入</small></a>
     <a class="qk-b" href="staff.html#menu" target="_blank" rel="noopener">🧰 Panel obsługi<small>係員メニュー</small></a>
     <button type="button" class="qk-b" onclick="openPunchAdmin_()">🕒 Czas pracy – kierownik<small>打刻管理（要PIN）</small></button>
   </div>
@@ -235,6 +255,35 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <a class="qk-b" style="flex:1" href="kitchen.html" target="_blank" rel="noopener">🍳 Aplikacja kuchni<small>キッチン専用アプリ</small></a>
   </div>
   <div id="list-area"><div class="spinner"></div><div class="spin-note">読み込み中… / Ładowanie…</div></div>
+<div id="hc-modal" onclick="if(event.target===this)closeHaccp_()">
+  <div class="hc-box">
+    <h3>🌡 HACCP — lodówki i zamrażarki / 冷蔵庫・冷凍庫の状態</h3>
+    <div class="hc-l">🗓 Data / 日付 · 🕐 Godzina / 時刻</div>
+    <div class="hc-chips" id="hc-chips"></div>
+    <div class="hc-l">🙋 Podpis personelu / 担当者</div>
+    <select id="hc-person-sel" onchange="hcPersonSel_()"></select>
+    <input type="text" id="hc-person" maxlength="80" placeholder="Imię i nazwisko / 氏名" style="display:none;margin-top:.4rem">
+    <div class="hc-okng">
+      <button type="button" class="hc-big ok" id="hc-ok" onclick="hcSubmit_('ok')">✅ Normalnie<small>正常（異常なし）</small></button>
+      <button type="button" class="hc-big ng" id="hc-ng" onclick="hcOpenAbn_()">⚠️ Nieprawidłowo<small>異常あり</small></button>
+    </div>
+    <div id="hc-abn" style="display:none">
+      <div class="hc-l">🔢 Numer urządzenia / 冷蔵庫・冷凍庫の番号（1〜22）</div>
+      <input type="text" id="hc-unit" inputmode="numeric" maxlength="2" placeholder="nr (1–22)" autocomplete="off">
+      <div class="hc-l">❗ Problem / トラブル（複数可）</div>
+      <div class="hc-chips" id="hc-tr"></div>
+      <textarea id="hc-text" maxlength="300" rows="2" placeholder="Opis / 状況を文字で（任意）" style="margin-top:.4rem"></textarea>
+      <input type="text" id="hc-temp" inputmode="decimal" maxlength="7" placeholder="°C — 分かれば温度（任意）" style="margin-top:.4rem">
+      <div class="hc-l">🛠 Działanie / 対処（複数可）</div>
+      <div class="hc-chips" id="hc-ac"></div>
+      <button type="button" class="hc-save" id="hc-save" onclick="hcSubmit_('abnormal')">📣 Zgłoś — powiadom kierownika / 異常を記録して管理者に連絡</button>
+    </div>
+    <div id="hc-msg"></div>
+    <button type="button" class="hc-sub" onclick="openSheet_('sanepid')">📄 Otwórz arkusz HACCP / 記録シートを開く</button>
+    <a class="hc-sub" href="haccp.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">↩️ Karta wycofania / 食品回収・返品の記入</a>
+    <button type="button" class="hc-sub" onclick="closeHaccp_()">✕ Zamknij / 閉じる</button>
+  </div>
+</div>
 <div id="toast"></div>
 </div>
 
@@ -902,6 +951,70 @@ const STAFF_OTHER = 'その他 / Inne';
 // 🔒 2026-10-24：係員の読み取りは、パスワードをURLに載せずPOST本文で送る
 // 📣📋💰 スプレッドシートを新しいタブで開く（URLはパスワード確認後にサーバーから受け取る。ページには書かない）
 function toggleCook_(){const c=document.getElementById('cook-choice');c.style.display=c.style.display==='flex'?'none':'flex';}
+
+/* 🌡 2026-12-09 HACCP 正常／異常の申告。選択肢の並びは GAS の 45_Haccp.gs（HACCP_TROUBLES_ / HACCP_ACTIONS_）と同じ順番にすること */
+const HC_TROUBLES = [['Awaria zasilania','停電により温度上昇'],['Spadek wydajności chłodzenia','冷却能力が低下'],['Przyczyna nieznana','原因不明'],['Drzwi były otwarte','扉が開いていた'],['Wadliwe domykanie drzwi','閉まりの不良'],['Oszronienie / lód','霜・氷が付いている'],['Nietypowy hałas / alarm','異音・警報'],['Wyciek wody','水漏れ']];
+const HC_ACTIONS = [['Wyłączone z użytku','稼働停止中'],['Wymaga naprawy','要修理'],['Odszranianie','霜落とし'],['Przywrócono do pracy','復活'],['Wezwano serwis','修理業者に連絡'],['Produkty przeniesione','食材を別の庫へ移した'],['Produkty zutylizowane','食材を廃棄した'],['Obserwacja – kontrola ponowna','様子見（再確認する）']];
+let hcBusy = false, hcDate = 0, hcTime = '11:00';
+function hcYmd_(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function hcChips_(id, arr){ document.getElementById(id).innerHTML = arr.map(function(t,i){ return '<button type="button" class="hc-chip" data-i="'+i+'" onclick="this.classList.toggle(\'on\')">'+esc(t[0])+'<small>'+esc(t[1])+'</small></button>'; }).join(''); }
+function hcPicked_(id){ return Array.prototype.map.call(document.querySelectorAll('#'+id+' .hc-chip.on'), function(c){ return +c.dataset.i; }); }
+function hcMsg_(kind, html){ const m=document.getElementById('hc-msg'); m.className=kind; m.innerHTML=html; m.style.display='block'; m.scrollIntoView({block:'nearest'}); }
+function hcDrawChips_(){
+  document.getElementById('hc-chips').innerHTML =
+    [[0,'Dziś','今日'],[-1,'Wczoraj','昨日']].map(function(x){ return '<button type="button" class="hc-chip'+(hcDate===x[0]?' on':'')+'" onclick="hcDate='+x[0]+';hcDrawChips_()">'+x[1]+'<small>'+x[2]+'</small></button>'; }).join('') +
+    ['11:00','19:00'].map(function(t){ return '<button type="button" class="hc-chip'+(hcTime===t?' on':'')+'" onclick="hcTime=\''+t+'\';hcDrawChips_()">'+t+'</button>'; }).join('');
+}
+function openHaccp_(){
+  hcDate = 0; hcTime = new Date().getHours() < 15 ? '11:00' : '19:00'; hcDrawChips_();
+  let saved=''; try{ saved = localStorage.getItem('wabi_haccp_person') || ''; }catch(e){}
+  let h = '<option value="">Wybierz / 選択</option>';
+  STAFF_NAMES.forEach(function(n){ h += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
+  h += '<option value="'+STAFF_OTHER+'">'+STAFF_OTHER+'</option>';
+  const sel = document.getElementById('hc-person-sel'); sel.innerHTML = h;
+  if (saved && STAFF_NAMES.indexOf(saved) >= 0) sel.value = saved;
+  else if (!STAFF_NAMES.length){ sel.value = STAFF_OTHER; document.getElementById('hc-person').value = saved; }
+  hcPersonSel_();
+  document.getElementById('hc-abn').style.display = 'none'; document.getElementById('hc-msg').style.display = 'none';
+  ['hc-unit','hc-text','hc-temp'].forEach(function(i){ document.getElementById(i).value=''; });
+  hcChips_('hc-tr', HC_TROUBLES); hcChips_('hc-ac', HC_ACTIONS);
+  document.getElementById('hc-modal').style.display = 'flex';
+}
+function closeHaccp_(){ document.getElementById('hc-modal').style.display = 'none'; }
+function hcPersonSel_(){ document.getElementById('hc-person').style.display = document.getElementById('hc-person-sel').value === STAFF_OTHER ? 'block' : 'none'; }
+function hcPerson_(){ const v = document.getElementById('hc-person-sel').value; return v === STAFF_OTHER ? document.getElementById('hc-person').value.trim() : v; }
+function hcOpenAbn_(){ document.getElementById('hc-msg').style.display='none'; document.getElementById('hc-abn').style.display='block'; document.getElementById('hc-unit').focus(); }
+async function hcSubmit_(result){
+  if (hcBusy) return;
+  const person = hcPerson_();
+  if (!person){ hcMsg_('err','⚠️ Wybierz osobę (podpis) / 担当者を選んでください'); return; }
+  const p = { action:'haccpAddMonitoring', password:PW, date:hcYmd_(hcDate), time:hcTime, person:person, result:result };
+  if (result === 'abnormal'){
+    const n = parseInt(document.getElementById('hc-unit').value.replace(/\D/g,''),10);
+    if (!(n>=1 && n<=22)){ hcMsg_('err','⚠️ 冷蔵庫・冷凍庫の番号（1〜22）を入力してください / Podaj numer (1–22)'); return; }
+    const tr = hcPicked_('hc-tr'), tx = document.getElementById('hc-text').value.trim(), ac = hcPicked_('hc-ac');
+    if (!tr.length && !tx){ hcMsg_('err','⚠️ トラブル（状況）を選ぶか書いてください / Wybierz lub wpisz problem'); return; }
+    if (!ac.length){ hcMsg_('err','⚠️ 対処を選んでください / Wybierz działanie'); return; }
+    const tmp = document.getElementById('hc-temp').value.trim().replace(',','.');
+    if (tmp !== '' && !/^-?\d{1,3}(\.\d{1,2})?$/.test(tmp)){ hcMsg_('err','⚠️ 温度が数字ではありません / Nieprawidłowa temperatura'); return; }
+    Object.assign(p, { unit:n, troubles:tr, trouble_text:tx, actions:ac, temp:tmp });
+  }
+  hcBusy = true;
+  const btns = [document.getElementById('hc-ok'), document.getElementById('hc-ng'), document.getElementById('hc-save')];
+  btns.forEach(function(b){ b.disabled = true; });
+  hcMsg_('ok','⏳ 記録中… / Zapisuję… （最大1分ほどかかることがあります）');
+  const ac2 = new AbortController(), to = setTimeout(function(){ ac2.abort(); }, 60000);
+  try{
+    const d = await (await fetch(GAS_URL, { method:'POST', signal:ac2.signal, headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(p) })).json();
+    if (d.status !== 'ok'){ hcMsg_('err','⚠️ ' + esc(d.message || 'エラー / Błąd')); return; }
+    try{ localStorage.setItem('wabi_haccp_person', person); }catch(e){}
+    if (result === 'ok') hcMsg_('ok','✅ 「正常」で記録しました / Zapisano: normalnie<br>' + esc(d.date) + ' ' + esc(d.time) + (d.kept ? '<br>※ すでに異常の記録がある時間帯です（そのまま残しました）' : ''));
+    else hcMsg_(d.notified ? 'ok' : 'err', '⚠️ 異常を記録しました / Zapisano odchylenie<br>' + (d.notified ? '📣 管理者にメールで連絡しました' : '<b>メール送信に失敗しました。必ず電話などで直接知らせてください。</b>'));
+    if (result === 'abnormal') document.getElementById('hc-abn').style.display = 'none';
+  }catch(e){
+    hcMsg_('err','⚠️ 通信エラー / Błąd połączenia。記録されたかどうかは「記録シートを開く」で確認してください。');
+  }finally{ clearTimeout(to); hcBusy = false; btns.forEach(function(b){ b.disabled = false; }); }
+}
 async function openSheet_(key){
   const w = window.open('about:blank','_blank');
   try{
