@@ -87,6 +87,17 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
   animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ver{font-size:.62rem;color:var(--muted);text-align:center;margin-top:1.2rem;opacity:.7}
+.okng{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.okbtn{padding:1.4rem .5rem;border-radius:16px;border:2px solid;font-size:1.15rem;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.3}
+.okbtn small{display:block;font-size:.72rem;font-weight:500;margin-top:.25rem}
+.okbtn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.okbtn.ng{background:#fff;border-color:#c0392b;color:#c0392b}
+.okbtn:disabled{opacity:.55}
+.sec.abn{border-color:rgba(192,57,43,.45)}
+.unitname{font-size:.8rem;color:var(--muted);margin-top:.35rem;min-height:1.1rem}
+.save.ngsave{background:#c0392b}
+.btn.cancel{width:100%;margin-top:.6rem;background:#fff;border:1px solid rgba(120,120,120,.5);color:#666}
+.chip.multi.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -110,7 +121,7 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
   <div id="app" style="display:none">
     <div class="tabs">
       <button class="tab active" id="tab-recall" onclick="setTab('recall')">↩️ Karta wycofania<small>食品回収・返品</small></button>
-      <button class="tab" id="tab-ccp2" onclick="setTab('ccp2')">🌡 Monitoring CCP-2<small>保管温度</small></button>
+      <button class="tab" id="tab-ccp2" onclick="setTab('ccp2')">🌡 Monitoring CCP-2<small>保管温度（正常／異常）</small></button>
     </div>
 
     <!-- ══════ ① 回収・返品 ══════ -->
@@ -196,24 +207,41 @@ details.rez{margin-top:.4rem}details.rez summary{font-size:.74rem;color:var(--mu
         </div>
 
         <div class="sec">
-          <div class="sec-title">🌡 Temperatura (°C) / 温度 <span class="hint">測っていない装置は空欄</span></div>
-          <div id="dev-list"></div>
-          <details class="rez" id="rez-box" style="display:none"><summary>➕ Rezerwa / 予備の装置</summary><div id="dev-rez"></div></details>
-          <div class="count" id="dev-count"></div>
+          <div class="sec-title">🌡 Lodówki i zamrażarki / 冷蔵庫・冷凍庫 <span class="hint">今日の状態は？</span></div>
+          <div class="okng">
+            <button type="button" class="okbtn ok" id="btn-ok" onclick="submitOk(false)">✅ Normalnie<small>正常（すべて異常なし）</small></button>
+            <button type="button" class="okbtn ng" id="btn-ng" onclick="openAbn()">⚠️ Nieprawidłowo<small>異常あり</small></button>
+          </div>
         </div>
 
-        <div class="sec">
-          <div class="sec-title">🛠 Uwagi / Działania korygujące <span class="hint">逸脱があれば対応を書く</span></div>
-          <textarea class="in" id="c-note" maxlength="500" placeholder="Zapis odchyleń i podjęte środki / 逸脱の内容と取った対応"></textarea>
-        </div>
+        <div id="abn-form" style="display:none">
+          <div class="sec abn">
+            <div class="sec-title">🔢 Które urządzenie? / どの冷蔵庫・冷凍庫？ <span class="hint">番号 1〜19</span></div>
+            <input type="text" class="in" id="a-unit" inputmode="numeric" maxlength="2" placeholder="nr (1–19)" autocomplete="off" oninput="onUnit()">
+            <div class="unitname" id="a-unitname"></div>
+          </div>
 
-        <button class="save" id="ccp2-save" onclick="submitCcp2(false)">✅ Zapisz pomiar / この内容で記録</button>
+          <div class="sec abn">
+            <div class="sec-title">❗ Problem / トラブル・状況 <span class="hint">複数選べます＋自由記入</span></div>
+            <div class="chips" id="trouble-chips"></div>
+            <textarea class="in gap" id="a-text" maxlength="300" placeholder="Opis sytuacji / 状況を文字で（任意）"></textarea>
+            <input type="text" class="in gap" id="a-temp" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="°C — 分かれば現在の温度（任意）">
+          </div>
+
+          <div class="sec abn">
+            <div class="sec-title">🛠 Działanie / 対処 <span class="hint">複数選べます</span></div>
+            <div class="chips" id="action-chips"></div>
+          </div>
+
+          <button class="save ngsave" id="abn-save" onclick="submitAbn(false)">📣 Zgłoś odchylenie — powiadom kierownika / 異常を記録して管理者に連絡</button>
+          <button type="button" class="btn cancel" onclick="closeAbn()">← Wróć / 戻る</button>
+        </div>
       </div>
       <div class="recent-h">🕘 Ostatnie pomiary / 最近の記録</div>
       <div id="ccp2-recent"></div>
     </div>
   </div>
-  <div class="ver">haccp.html v1.2-haccp-20261207</div>
+  <div class="ver">haccp.html v2.0-okng-20261209</div>
 </div>
 
 <script>
@@ -301,7 +329,7 @@ function render(){
   buildDateChips('recall-datechips', 'r-date'); buildDateChips('ccp2-datechips', 'c-date');
   $('r-date').value = LISTS.today || dayOffset(0); $('c-date').value = LISTS.today || dayOffset(0);
   syncDateChips('r-date'); syncDateChips('c-date');
-  buildTimeChips(); buildDevices();
+  buildTimeChips();
   renderRecent();
 }
 function buildChips(id, arr){ $(id).innerHTML = arr.join(''); }
@@ -418,68 +446,84 @@ function syncTimeChips(){
   const v = $('c-time').value;
   document.querySelectorAll('#time-chips .chip').forEach(c => c.classList.toggle('on', ('0' + c.dataset.t).slice(-5) === v));
 }
-function devRow(d){
-  const name = d.name ? esc(d.name) : esc(d.label);
-  const sub = d.name ? '<small>' + esc(d.label) + '</small>' : '';
-  return '<div class="dev"><div class="dev-name">' + name + sub + '</div>' +
-    '<input type="text" class="in temp" inputmode="decimal" autocomplete="off" data-no="' + d.no + '" placeholder="°C" oninput="countTemps()" aria-label="' + esc(d.label) + '">' +
-    '<button type="button" class="pm" title="+/−" onclick="flipSign(' + d.no + ')">±</button><span class="u">°C</span></div>';
+function onUnit(){
+  const n = parseInt($('a-unit').value.replace(/\D/g, ''), 10);
+  const d = (LISTS.devices || []).filter(x => x.no === n)[0];
+  $('a-unitname').textContent = d ? (d.name ? d.name + ' · ' : '') + d.label : '';
 }
-function buildDevices(){
-  const main = [], rez = [];
-  (LISTS.devices || []).forEach(d => { (d.no <= 15 || d.name ? main : rez).push(d); });
-  $('dev-list').innerHTML = main.map(devRow).join('');
-  $('dev-rez').innerHTML = rez.map(devRow).join('');
-  $('rez-box').style.display = rez.length ? 'block' : 'none';
-  countTemps();
+function chipHtml(arr, kind){
+  return arr.map((t, i) => '<button type="button" class="chip multi" data-i="' + i + '" onclick="this.classList.toggle(\'on\')">' + esc(t[0].charAt(0).toUpperCase() + t[0].slice(1)) + '<small>' + esc(t[1]) + '</small></button>').join('');
 }
-function tempInput(no){ return document.querySelector('.temp[data-no="' + no + '"]'); }
-function flipSign(no){
-  const i = tempInput(no); let v = i.value.trim();
-  i.value = v.charAt(0) === '-' ? v.slice(1) : '-' + v; i.focus(); countTemps();
+function picked(boxId){
+  return Array.prototype.map.call(document.querySelectorAll('#' + boxId + ' .chip.on'), c => +c.dataset.i);
 }
-function countTemps(){
-  const all = document.querySelectorAll('.temp'); let n = 0;
-  all.forEach(i => { if (i.value.trim() !== '') n++; });
-  $('dev-count').textContent = 'Wpisano / 入力済み: ' + n;
+function openAbn(){
+  hideBox('ccp2-msg');
+  $('trouble-chips').innerHTML = chipHtml(LISTS.troubles || [], 't');
+  $('action-chips').innerHTML = chipHtml(LISTS.actions || [], 'a');
+  $('abn-form').style.display = 'block'; $('btn-ng').classList.add('sel');
+  $('a-unit').focus(); $('abn-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-async function submitCcp2(force){
-  if (BUSY) return;
-  const temps = {}; let n = 0, bad = '';
-  document.querySelectorAll('.temp').forEach(i => {
-    const v = i.value.trim().replace(',', '.');
-    if (v === '') return;
-    if (!/^-?\d{1,3}(\.\d{1,2})?$/.test(v)){ bad = bad || i.getAttribute('aria-label'); return; }
-    temps[i.dataset.no] = v; n++;
-  });
-  if (bad){ box('ccp2-msg', 'err', '⚠️ Nieprawidłowa temperatura / 温度が数字ではありません: ' + esc(bad)); return; }
-  if (!n){ box('ccp2-msg', 'err', '⚠️ Wpisz co najmniej jedną temperaturę / 温度を1つ以上入力してください'); return; }
-  BUSY = true;
-  const btn = $('ccp2-save');
-  const p = { action: 'haccpAddMonitoring', password: PW, force: !!force, date: $('c-date').value, time: $('c-time').value,
-    person: selValue('c-person'), temps: temps, note: $('c-note').value.trim() };
-  hideBox('ccp2-msg'); btn.disabled = true; btn.textContent = '⏳ Zapisuję… / 記録中…';
-  try {
-    const d = await post(p);
-    if (d.status === 'confirm'){ box('ccp2-msg', 'warn', '<b>⚠️ Sprawdź / 確認してください</b><br>' + (d.warnings || []).map(w => '・' + esc(w)).join('<br>') +
-      '<br><button class="go" onclick="submitCcp2(true)">Zapisz mimo to / それでも記録する</button><button class="no" onclick="hideBox(\'ccp2-msg\')">Popraw / 修正する</button>'); return; }
-    if (d.status === 'unauthorized'){ handleAuthLost(d); return; }
-    if (d.status !== 'ok'){ box('ccp2-msg', 'err', '⚠️ ' + esc(d.message || 'Błąd / エラー')); return; }
-    savePerson(p.person);
-    $('ccp2-form').style.display = 'none';
-    const dn = $('ccp2-done'); dn.style.display = 'block';
-    dn.innerHTML = '<div style="font-size:1.6rem">✅</div><div style="font-weight:700">Zapisano / 記録しました</div>' +
-      '<div class="sum">' + esc(d.date) + ' · ' + esc(d.time) + ' · ' + esc(d.count) + ' × °C</div>' +
-      '<button class="btn btn-primary" onclick="nextCcp2()">➕ Następny pomiar / 続けて記入</button>';
-    window.scrollTo(0, 0); refreshRecent();
-  } catch (e) {
-    box('ccp2-msg', 'err', '⚠️ Błąd połączenia / 通信エラー。<b>zapisano lub nie — sprawdź „Ostatnie pomiary” poniżej / 記録されたかは下の「最近の記録」で確認してください。</b>');
-    refreshRecent();
-  } finally { BUSY = false; btn.disabled = false; btn.textContent = '✅ Zapisz pomiar / この内容で記録'; }
+function closeAbn(){ $('abn-form').style.display = 'none'; hideBox('ccp2-msg'); }
+function ccp2Base(){
+  return { password: PW, date: $('c-date').value, time: $('c-time').value, person: selValue('c-person') };
+}
+function ccp2Done(html){
+  $('ccp2-form').style.display = 'none';
+  const dn = $('ccp2-done'); dn.style.display = 'block';
+  dn.innerHTML = html + '<button class="btn btn-primary" onclick="nextCcp2()">➕ Następny wpis / 続けて記入</button>';
+  window.scrollTo(0, 0); refreshRecent();
+}
+async function sendCcp2(p, btns, label){
+  if (BUSY) return null;
+  BUSY = true; hideBox('ccp2-msg');
+  btns.forEach(b => b.disabled = true);
+  const old = btns.map(b => b.innerHTML);
+  if (label) btns[0].innerHTML = '⏳ …';
+  try { return await post(p); }
+  catch (e) {
+    box('ccp2-msg', 'err', '⚠️ Błąd połączenia / 通信エラー。<b>zapisano lub nie — sprawdź „Ostatnie wpisy” poniżej / 記録されたかは下の「最近の記録」で確認してください。</b>');
+    refreshRecent(); return null;
+  } finally { BUSY = false; btns.forEach((b, i) => { b.disabled = false; b.innerHTML = old[i]; }); }
+}
+function ccp2Fail(d){
+  if (d.status === 'unauthorized'){ handleAuthLost(d); return; }
+  box('ccp2-msg', 'err', '⚠️ ' + esc(d.message || 'Błąd / エラー'));
+}
+async function submitOk(){
+  const p = Object.assign(ccp2Base(), { action: 'haccpAddMonitoring', result: 'ok' });
+  if (!p.person){ box('ccp2-msg', 'err', '⚠️ Wybierz osobę (podpis) / 担当者（署名）を選んでください'); return; }
+  const d = await sendCcp2(p, [$('btn-ok'), $('btn-ng')], true);
+  if (!d) return;
+  if (d.status !== 'ok'){ ccp2Fail(d); return; }
+  savePerson(p.person);
+  ccp2Done('<div style="font-size:1.6rem">✅</div><div style="font-weight:700">Zapisano: normalnie / 「正常」で記録しました</div>' +
+    '<div class="sum">' + esc(d.date) + ' · ' + esc(d.time) + (d.kept ? '<br>※ すでに異常の記録がある時間帯です（そのまま残しました）' : '') + '</div>');
+}
+async function submitAbn(){
+  const unit = $('a-unit').value.replace(/\D/g, '');
+  const n = parseInt(unit, 10);
+  if (!(n >= 1 && n <= 19)){ box('ccp2-msg', 'err', '⚠️ Podaj numer urządzenia (1–19) / 冷蔵庫・冷凍庫の番号（1〜19）を入力してください'); $('a-unit').focus(); return; }
+  const tr = picked('trouble-chips'), tx = $('a-text').value.trim();
+  if (!tr.length && !tx){ box('ccp2-msg', 'err', '⚠️ Wybierz lub wpisz problem / トラブル（状況）を選ぶか書いてください'); return; }
+  const ac = picked('action-chips');
+  if (!ac.length){ box('ccp2-msg', 'err', '⚠️ Wybierz działanie / 対処を選んでください'); return; }
+  const tmp = $('a-temp').value.trim().replace(',', '.');
+  if (tmp !== '' && !/^-?\d{1,3}(\.\d{1,2})?$/.test(tmp)){ box('ccp2-msg', 'err', '⚠️ Nieprawidłowa temperatura / 温度が数字ではありません'); return; }
+  const p = Object.assign(ccp2Base(), { action: 'haccpAddMonitoring', result: 'abnormal', unit: n, troubles: tr, trouble_text: tx, actions: ac, temp: tmp });
+  if (!p.person){ box('ccp2-msg', 'err', '⚠️ Wybierz osobę (podpis) / 担当者（署名）を選んでください'); return; }
+  const d = await sendCcp2(p, [$('abn-save')], true);
+  if (!d) return;
+  if (d.status !== 'ok'){ ccp2Fail(d); return; }
+  savePerson(p.person);
+  const note = d.notified
+    ? '<div class="sum">📣 管理者にメールで連絡しました / Powiadomiono kierownika</div>'
+    : '<div class="sum" style="color:#a00;font-weight:700">⚠️ 記録はしましたが、管理者へのメール送信に失敗しました。<br>必ず電話・LINEなどで直接知らせてください。<br>Zapisano, ale nie udało się wysłać powiadomienia — zadzwoń do kierownika.</div>';
+  ccp2Done('<div style="font-size:1.6rem">⚠️</div><div style="font-weight:700">Zapisano odchylenie / 異常を記録しました</div>' +
+    '<div class="sum">' + esc(d.date) + ' · ' + esc(d.time) + ' · nr ' + esc(n) + (d.duplicate ? '（送信済みの記録です）' : '') + '</div>' + note);
 }
 function nextCcp2(){
-  document.querySelectorAll('.temp').forEach(i => i.value = '');
-  $('c-note').value = ''; countTemps();
+  $('a-unit').value = ''; $('a-text').value = ''; $('a-temp').value = ''; onUnit(); closeAbn();
   $('ccp2-done').style.display = 'none'; $('ccp2-form').style.display = 'block'; hideBox('ccp2-msg');
   window.scrollTo(0, 0);
 }
@@ -502,7 +546,8 @@ function renderRecent(){
     : '<div class="empty">Brak wpisów / まだ記録はありません</div>';
   $('ccp2-recent').innerHTML = b.length ? b.map(r =>
     '<div class="rec"><b>' + esc(r.date) + ' ' + esc(r.time) + '</b> · ' + esc(r.person) + '<br>' +
-    r.temps.map(t => 'nr ' + esc(t.no) + ': <b>' + esc(t.v) + '°</b>').join(' · ') + (r.note ? '<br>🛠 ' + esc(r.note) : '') + '</div>').join('')
+    (r.temps.length ? r.temps.map(t => 'nr ' + esc(t.no) + ': <b>' + esc(t.v) + '°</b>').join(' · ') + '<br>' : '') +
+    (r.note ? (/ODCHYLENIE/.test(r.note) ? '<span style="color:#a00">' + esc(r.note).replace(/\n/g, '<br>') + '</span>' : '🌡 ' + esc(r.note)) : '') + '</div>').join('')
     : '<div class="empty">Brak pomiarów / まだ記録はありません</div>';
 }
 
