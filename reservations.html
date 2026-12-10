@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.2-haccp-persons-20261210 -->
+<!-- reservations.html ・ v2.3-haccp-persons-20261210 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -977,37 +977,41 @@ function hcSendTime_(){
   if (hcDate !== 0) return '15:00';
   const d = new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
 }
+let HC_PEOPLE = [], hcPeopleState = '';   // '' 未読込 / 'loading' / 'done'
 function hcFillPersons_(){
   let saved=''; try{ saved = localStorage.getItem('wabi_haccp_person') || ''; }catch(e){}
   const sel = document.getElementById('hc-person-sel');
   const keep = sel.value;
-  let h = '<option value="">Wybierz / 選択</option>';
-  STAFF_NAMES.forEach(function(n){ h += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
+  const list = HC_PEOPLE.length ? HC_PEOPLE : STAFF_NAMES;
+  let h = '<option value="">' + (hcPeopleState === 'loading' && !list.length ? '⏳ 読み込み中… / Ładowanie…' : 'Wybierz / 選択') + '</option>';
+  list.forEach(function(n){ h += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
   h += '<option value="'+STAFF_OTHER+'">'+STAFF_OTHER+'</option>';
   sel.innerHTML = h;
   const want = keep || saved;
-  if (want && STAFF_NAMES.indexOf(want) >= 0) sel.value = want;
-  else if (!STAFF_NAMES.length && saved){ sel.value = STAFF_OTHER; document.getElementById('hc-person').value = saved; }
+  if (want && list.indexOf(want) >= 0) sel.value = want;
+  else if (hcPeopleState === 'done' && !list.length){ sel.value = STAFF_OTHER; document.getElementById('hc-person').value = saved; }
   hcPersonSel_();
 }
-// 従業員名簿（受付者と同じ「👥 Personel」シート）。空だったら読み直し、それでも空なら HACCP シートの担当者リストで補う
+// 担当者の候補：HACCPシートの担当者リスト（Listy wyboru）を優先。読めなければ従業員名簿（受付者と同じ）で補う
 async function hcLoadPersons_(){
+  if (hcPeopleState === 'loading') return;
+  hcPeopleState = 'loading'; hcFillPersons_();
   try{
-    const d = await (await staffRead_(GAS_URL + '?action=getStaffNames&password=' + encodeURIComponent(PW))).json();
-    if (d && d.status === 'ok' && Array.isArray(d.names) && d.names.length) STAFF_NAMES = d.names;
+    const d = await (await staffRead_(GAS_URL + '?action=haccpPeople&password=' + encodeURIComponent(PW))).json();
+    if (d && d.status === 'ok' && Array.isArray(d.people) && d.people.length) HC_PEOPLE = d.people;
   }catch(e){}
-  if (!STAFF_NAMES.length){
+  if (!HC_PEOPLE.length && !STAFF_NAMES.length){
     try{
-      const d = await (await staffRead_(GAS_URL + '?action=haccpLists&password=' + encodeURIComponent(PW))).json();
-      if (d && d.status === 'ok' && Array.isArray(d.people) && d.people.length) STAFF_NAMES = d.people;
+      const d = await (await staffRead_(GAS_URL + '?action=getStaffNames&password=' + encodeURIComponent(PW))).json();
+      if (d && d.status === 'ok' && Array.isArray(d.names)) STAFF_NAMES = d.names;
     }catch(e){}
   }
-  if (STAFF_NAMES.length){ buildStaffSelect(); hcFillPersons_(); }
+  hcPeopleState = 'done'; hcFillPersons_();
 }
 function openHaccp_(){
   hcDate = 0; hcTime = '11:00'; hcDrawChips_();
   hcFillPersons_();
-  if (!STAFF_NAMES.length) hcLoadPersons_();   // 名簿がまだ空なら、開いた直後に読み直して選択肢を出す
+  if (!HC_PEOPLE.length) hcLoadPersons_();   // 開いた直後に担当者リストを読む（読み込み済みなら読み直さない）
   document.getElementById('hc-abn').style.display = 'none'; document.getElementById('hc-msg').style.display = 'none';
   ['hc-unit','hc-text','hc-temp'].forEach(function(i){ document.getElementById(i).value=''; });
   hcChips_('hc-tr', HC_TROUBLES); hcChips_('hc-ac', HC_ACTIONS);
