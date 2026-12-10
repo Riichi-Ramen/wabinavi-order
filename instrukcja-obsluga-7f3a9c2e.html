@@ -65,7 +65,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <header>
   <h1>🍜 Wabi Navi — Instrukcja obsługi</h1>
   <div class="sub">日常操作マニュアル / Codzienne operacje</div>
-  <div class="ver">System v8.46 · Toruń</div>
+  <div class="ver">System v8.47 · Toruń</div>
 </header>
 
 <div class="intro">
@@ -1351,10 +1351,10 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <section>
   <h2>🌡 HACCP — wycofanie produktu i temperatury <span class="pl">食品回収・返品の記録と保管温度の記入</span></h2>
   <ul>
-    <li>W panelu rezerwacji naciśnij <b>🏛 SANEPID / HACCP</b> (obok kodu tygodnia). Otworzy się okno: <b>✅ Normalnie / ⚠️ Nieprawidłowo</b> dla lodówek i zamrażarek (2 razy dziennie: 11:00 i 19:00), przycisk <b>📄 arkusz HACCP</b> oraz <b>↩️ Karta wycofania</b> (zwrot / wymiana / usunięcie towaru — strona <b>haccp.html</b>). Wiersze z datą, godziną i podpisem w CCP-2 (osoba, która pierwsza zaczęła / ostatnia skończyła pracę) uzupełniają się automatycznie z grafiku i rejestracji; wiersze z datą, godziną i podpisem (osoba, która pierwsza zaczęła / ostatnia skończyła pracę) uzupełniają się automatycznie z grafiku i rejestracji).
-      <span class="pl">予約パネルの「🏛 SANEPID / HACCP」ボタン（今週のコードの横）を押す。小窓で「✅ 正常／⚠️ 異常」（冷蔵庫・冷凍庫。1日2回 11:00／19:00）を選べる。同じ小窓に「📄 記録シートを開く」と「↩️ Karta wycofania（食品回収・返品の記入。haccp.html）」もある。CCP-2の日付・時刻・担当者（その日一番早く出勤／最後に退社した人）はシフト表と打刻ログから自動入力）」。</span></li>
-    <li><b>Arkusz WABI-TEMPERATURE:</b> pracownicy wpisują temperatury (11:00 i 19:00) do arkusza „WABI-TEMPERATURE” — data i godzina pojawiają się tam same, 2 wiersze na dzień. Gdy w tabeli CCP-2 pojawi się podpis, temperatury są przepisywane automatycznie (puste komórki; nic nie jest nadpisywane).
-      <span class="pl">従業員は別シート「WABI-TEMPERATURE」に11:00／19:00の温度を手入力（日付・時刻は自動表示、1日2行）。CCP-2の行に担当者名が入ると、その温度が自動で転記されます（空のセルだけ。既存の値は上書きしない）。</span></li>
+    <li>W panelu rezerwacji naciśnij <b>🏛 SANEPID / HACCP</b> (obok kodu tygodnia). Otworzy się okno: <b>✅ Normalnie / ⚠️ Nieprawidłowo</b> dla lodówek i zamrażarek (<b>1 raz dziennie: 11:00</b>), przycisk <b>📄 arkusz HACCP</b> oraz <b>↩️ Karta wycofania</b> (zwrot / wymiana / usunięcie towaru — strona <b>haccp.html</b>). Wiersz z datą, godziną i podpisem w CCP-2 (osoba, która pierwsza zaczęła pracę) uzupełnia się automatycznie z grafiku i rejestracji.
+      <span class="pl">予約パネルの「🏛 SANEPID / HACCP」ボタン（今週のコードの横）を押す。小窓で「✅ 正常／⚠️ 異常」（冷蔵庫・冷凍庫。<b>1日1回 11:00</b>）を選べる。同じ小窓に「📄 記録シートを開く」と「↩️ Karta wycofania（食品回収・返品の記入。haccp.html）」もある。CCP-2の日付・時刻・担当者（その日一番早く出勤した人）はシフト表と打刻ログから自動入力される。</span></li>
+    <li><b>Arkusz WABI-TEMPERATURE:</b> pracownicy wpisują temperatury (11:00, raz dziennie) do arkusza „WABI-TEMPERATURE” — data i godzina pojawiają się tam same, 1 wiersz na dzień. Gdy w tabeli CCP-2 pojawi się podpis, temperatury są przepisywane automatycznie (puste komórki; nic nie jest nadpisywane).
+      <span class="pl">従業員は別シート「WABI-TEMPERATURE」に11:00の温度を手入力（1日1回。日付・時刻は自動表示、1日1行）。CCP-2の行に担当者名が入ると、その温度が自動で転記されます（空のセルだけ。既存の値は上書きしない）。</span></li>
     <li><b>Monitoring CCP-2 (2 razy dziennie):</b> nie wpisujemy temperatur. Wybierz osobę i naciśnij <b>✅ Normalnie</b> (wszystkie lodówki i zamrażarki w porządku) albo <b>⚠️ Nieprawidłowo</b>. Przy „Nieprawidłowo” podaj <b>numer urządzenia</b>, wybierz <b>problem</b> (np. awaria zasilania – wzrost temperatury, spadek wydajności chłodzenia, przyczyna nieznana) i/lub opisz własnymi słowami, wybierz <b>działanie</b> (wyłączone z użytku, wymaga naprawy, odszranianie, przywrócono do pracy…) i naciśnij „Zgłoś odchylenie”. <b>Kierownik dostaje powiadomienie e-mailem.</b> Jeśli pojawi się komunikat, że e-mail nie został wysłany — zadzwoń do kierownika.
       <span class="pl">保管温度（1日2回）は温度の入力は不要。担当者を選び、「✅ 正常」（冷蔵庫・冷凍庫すべて問題なし）か「⚠️ 異常」を押す。「異常」では ①冷蔵庫・冷凍庫の番号 ②トラブル（停電により温度上昇／冷却能力が低下／原因不明 など。複数選択可、自由記入も可）③対処（稼働停止中／要修理／霜落とし／復活 など）を入れて「異常を記録して管理者に連絡」。管理者にメールが届きます。「メール送信に失敗」と出たら、必ず電話などで直接知らせる。</span></li>
     <li><b>Artykuł:</b> wybierz z listy (jajka, tofu, karkówka…) albo wpisz własny. <b>Ilość:</b> liczba + jednostka <b>kg / szt. / opak.</b> Data jest dzisiejsza — zmienisz ją kalendarzem.
@@ -1496,7 +1496,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 
 <div class="foot">
   📍 Wabi Navi — ul. Małe Garbary 5A, 87-100 Toruń<br>
-  和美なび · System v8.46 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
+  和美なび · System v8.47 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
 </div>
 </div>
 

@@ -963,10 +963,10 @@ function hcMsg_(kind, html){ const m=document.getElementById('hc-msg'); m.classN
 function hcDrawChips_(){
   document.getElementById('hc-chips').innerHTML =
     [[0,'Dziś','今日'],[-1,'Wczoraj','昨日']].map(function(x){ return '<button type="button" class="hc-chip'+(hcDate===x[0]?' on':'')+'" onclick="hcDate='+x[0]+';hcDrawChips_()">'+x[1]+'<small>'+x[2]+'</small></button>'; }).join('') +
-    ['11:00','19:00'].map(function(t){ return '<button type="button" class="hc-chip'+(hcTime===t?' on':'')+'" onclick="hcTime=\''+t+'\';hcDrawChips_()">'+t+'</button>'; }).join('');
+    ['11:00'].map(function(t){ return '<button type="button" class="hc-chip'+(hcTime===t?' on':'')+'" onclick="hcTime=\''+t+'\';hcDrawChips_()">'+t+'</button>'; }).join('');
 }
 function openHaccp_(){
-  hcDate = 0; hcTime = new Date().getHours() < 15 ? '11:00' : '19:00'; hcDrawChips_();
+  hcDate = 0; hcTime = '11:00'; hcDrawChips_();
   let saved=''; try{ saved = localStorage.getItem('wabi_haccp_person') || ''; }catch(e){}
   let h = '<option value="">Wybierz / 選択</option>';
   STAFF_NAMES.forEach(function(n){ h += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
