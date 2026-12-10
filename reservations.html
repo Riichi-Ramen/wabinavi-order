@@ -963,7 +963,19 @@ function hcMsg_(kind, html){ const m=document.getElementById('hc-msg'); m.classN
 function hcDrawChips_(){
   document.getElementById('hc-chips').innerHTML =
     [[0,'Dziś','今日'],[-1,'Wczoraj','昨日']].map(function(x){ return '<button type="button" class="hc-chip'+(hcDate===x[0]?' on':'')+'" onclick="hcDate='+x[0]+';hcDrawChips_()">'+x[1]+'<small>'+x[2]+'</small></button>'; }).join('') +
-    ['11:00'].map(function(t){ return '<button type="button" class="hc-chip'+(hcTime===t?' on':'')+'" onclick="hcTime=\''+t+'\';hcDrawChips_()">'+t+'</button>'; }).join('');
+    '<button type="button" class="hc-chip'+(hcTime==='11:00'?' on':'')+'" onclick="hcTime=\'11:00\';hcDrawChips_()">11:00<small>定時</small></button>' +
+    '<button type="button" class="hc-chip'+(hcTime==='PM'?' on':'')+'" onclick="hcTime=\'PM\';hcDrawChips_()">Popołudnie<small>午後（異常のみ）</small></button>';
+  // 午後は「異常があった冷蔵庫・冷凍庫だけ」申告する。正常ボタンは出さず、異常の入力欄を直接開く
+  const pm = hcTime === 'PM';
+  document.getElementById('hc-ok').style.display = pm ? 'none' : '';
+  document.querySelector('.hc-okng').style.gridTemplateColumns = pm ? '1fr' : '1fr 1fr';
+  if (pm) hcOpenAbn_(true);
+}
+// 送る時刻：定時は 11:00。午後（異常のみ）は、今日なら今の時刻、昨日なら 15:00
+function hcSendTime_(){
+  if (hcTime !== 'PM') return hcTime;
+  if (hcDate !== 0) return '15:00';
+  const d = new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
 }
 function openHaccp_(){
   hcDate = 0; hcTime = '11:00'; hcDrawChips_();
@@ -983,12 +995,12 @@ function openHaccp_(){
 function closeHaccp_(){ document.getElementById('hc-modal').style.display = 'none'; }
 function hcPersonSel_(){ document.getElementById('hc-person').style.display = document.getElementById('hc-person-sel').value === STAFF_OTHER ? 'block' : 'none'; }
 function hcPerson_(){ const v = document.getElementById('hc-person-sel').value; return v === STAFF_OTHER ? document.getElementById('hc-person').value.trim() : v; }
-function hcOpenAbn_(){ document.getElementById('hc-msg').style.display='none'; document.getElementById('hc-abn').style.display='block'; document.getElementById('hc-unit').focus(); }
+function hcOpenAbn_(noFocus){ document.getElementById('hc-msg').style.display='none'; document.getElementById('hc-abn').style.display='block'; if (noFocus !== true) document.getElementById('hc-unit').focus(); }
 async function hcSubmit_(result){
   if (hcBusy) return;
   const person = hcPerson_();
   if (!person){ hcMsg_('err','⚠️ Wybierz osobę (podpis) / 担当者を選んでください'); return; }
-  const p = { action:'haccpAddMonitoring', password:PW, date:hcYmd_(hcDate), time:hcTime, person:person, result:result };
+  const p = { action:'haccpAddMonitoring', password:PW, date:hcYmd_(hcDate), time:hcSendTime_(), person:person, result:result };
   if (result === 'abnormal'){
     const n = parseInt(document.getElementById('hc-unit').value.replace(/\D/g,''),10);
     if (!(n>=1 && n<=22)){ hcMsg_('err','⚠️ 冷蔵庫・冷凍庫の番号（1〜22）を入力してください / Podaj numer (1–22)'); return; }
