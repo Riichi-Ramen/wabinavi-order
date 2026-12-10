@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.1-haccp-20261209 -->
+<!-- reservations.html ・ v2.2-haccp-persons-20261210 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -977,16 +977,37 @@ function hcSendTime_(){
   if (hcDate !== 0) return '15:00';
   const d = new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
 }
-function openHaccp_(){
-  hcDate = 0; hcTime = '11:00'; hcDrawChips_();
+function hcFillPersons_(){
   let saved=''; try{ saved = localStorage.getItem('wabi_haccp_person') || ''; }catch(e){}
+  const sel = document.getElementById('hc-person-sel');
+  const keep = sel.value;
   let h = '<option value="">Wybierz / 選択</option>';
   STAFF_NAMES.forEach(function(n){ h += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
   h += '<option value="'+STAFF_OTHER+'">'+STAFF_OTHER+'</option>';
-  const sel = document.getElementById('hc-person-sel'); sel.innerHTML = h;
-  if (saved && STAFF_NAMES.indexOf(saved) >= 0) sel.value = saved;
-  else if (!STAFF_NAMES.length){ sel.value = STAFF_OTHER; document.getElementById('hc-person').value = saved; }
+  sel.innerHTML = h;
+  const want = keep || saved;
+  if (want && STAFF_NAMES.indexOf(want) >= 0) sel.value = want;
+  else if (!STAFF_NAMES.length && saved){ sel.value = STAFF_OTHER; document.getElementById('hc-person').value = saved; }
   hcPersonSel_();
+}
+// 従業員名簿（受付者と同じ「👥 Personel」シート）。空だったら読み直し、それでも空なら HACCP シートの担当者リストで補う
+async function hcLoadPersons_(){
+  try{
+    const d = await (await staffRead_(GAS_URL + '?action=getStaffNames&password=' + encodeURIComponent(PW))).json();
+    if (d && d.status === 'ok' && Array.isArray(d.names) && d.names.length) STAFF_NAMES = d.names;
+  }catch(e){}
+  if (!STAFF_NAMES.length){
+    try{
+      const d = await (await staffRead_(GAS_URL + '?action=haccpLists&password=' + encodeURIComponent(PW))).json();
+      if (d && d.status === 'ok' && Array.isArray(d.people) && d.people.length) STAFF_NAMES = d.people;
+    }catch(e){}
+  }
+  if (STAFF_NAMES.length){ buildStaffSelect(); hcFillPersons_(); }
+}
+function openHaccp_(){
+  hcDate = 0; hcTime = '11:00'; hcDrawChips_();
+  hcFillPersons_();
+  if (!STAFF_NAMES.length) hcLoadPersons_();   // 名簿がまだ空なら、開いた直後に読み直して選択肢を出す
   document.getElementById('hc-abn').style.display = 'none'; document.getElementById('hc-msg').style.display = 'none';
   ['hc-unit','hc-text','hc-temp'].forEach(function(i){ document.getElementById(i).value=''; });
   hcChips_('hc-tr', HC_TROUBLES); hcChips_('hc-ac', HC_ACTIONS);
