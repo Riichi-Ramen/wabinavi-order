@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.5.1-online-block-20261211 -->
+<!-- reservations.html ・ v2.5.2-cap-2h-20261211 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -449,23 +449,50 @@ let TODAY = '';
 let LOAD_FAIL = '';
 // 2026-12-09 高速化：一覧は「今日以降」を1回だけ読み、今日／今後／カレンダー／日付タップはその写し(DATA)から切り出す。
 //   （以前は一覧とカレンダー用に毎回2回読み、カレンダーは全期間の履歴を丸ごと取っていた）
-// 👥 2026-12-11（店主指示）：席数は最大33。1日の予約人数が20名以上になったら、
-//    「ネット予約を制限しますか？」の警告をパネル上部に出す（自動では止めない。押すのは係員）。
-const SEATS_MAX = 33, CAP_WARN_AT = 20;
+// 👥 2026-12-11（店主指示）：席数は最大33。
+//    v2.5.2：判定は「1日の合計」ではなく「どの2時間を取っても」の人数。
+//    開始時刻が 2時間の枠 [t, t+2h) に入る予約の人数を合計し、最大の枠が20名以上なら
+//    「電話予約のみに制限しますか？」の警告を出す（自動では止めない。押すのは係員）。
+//    時刻が空・読めない予約は、どの枠にも入れて数える（少なめに見積もらないため）。
+const SEATS_MAX = 33, CAP_WARN_AT = 20, CAP_WIN_MIN = 120;
 let CAP_LATER = {};   // 「あとで」を押した日（この画面を開いている間だけ隠す）
-function dayGuests_(day){
-  return hideDupCancelled_(DATA).filter(r => r.date === day && statusClass(r.status) !== 'grey')
-    .reduce((n,r) => n + (parseInt(r.guests,10)||0), 0);
+function dayRows_(day){
+  return hideDupCancelled_(DATA).filter(r => r.date === day && statusClass(r.status) !== 'grey');
 }
+function dayGuests_(day){
+  return dayRows_(day).reduce((n,r) => n + (parseInt(r.guests,10)||0), 0);
+}
+function toMin_(t){
+  const m = String(t||'').match(/(\d{1,2})[:.](\d{2})/);
+  return m ? (+m[1])*60 + (+m[2]) : null;
+}
+function hhmm_(m){ return pad2(Math.floor(m/60)%24) + ":" + pad2(m%60); }
+// その日の「2時間の山」：{ g:人数, from:'18:00', to:'20:00' }
+function peak2h_(rows){
+  let untimed = 0; const timed = [];
+  rows.forEach(r => {
+    const g = parseInt(r.guests,10)||0, m = toMin_(r.time);
+    if (m === null) untimed += g; else timed.push({ m, g });
+  });
+  let best = { g: untimed, from: '', to: '' };
+  timed.forEach(a => {
+    const g = untimed + timed.reduce((n,b) => n + (b.m >= a.m && b.m < a.m + CAP_WIN_MIN ? b.g : 0), 0);
+    if (g > best.g) best = { g, from: hhmm_(a.m), to: hhmm_(a.m + CAP_WIN_MIN) };
+  });
+  return best;
+}
+function dayPeak_(day){ return peak2h_(dayRows_(day)); }
 function renderCapWarn_(){
   const box = document.getElementById('cap-warn'); if (!box) return;
   const days = {};
   hideDupCancelled_(DATA).forEach(r => { if (r.date >= TODAY && statusClass(r.status) !== 'grey') days[r.date] = 1; });
-  const hit = Object.keys(days).sort().filter(d => BLOCKED.indexOf(d) < 0 && !CAP_LATER[d] && dayGuests_(d) >= CAP_WARN_AT);
+  const hit = Object.keys(days).sort().filter(d => BLOCKED.indexOf(d) < 0 && !CAP_LATER[d] && dayPeak_(d).g >= CAP_WARN_AT);
   box.innerHTML = hit.map(d => {
-    const dd = esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)), g = dayGuests_(d);
-    return '<div class="cap-row"><div class="ob-t"><b>⚠️ ' + dd + ' — ' + g + ' / ' + SEATS_MAX + ' os. / 名</b>' +
-      'Ograniczyć ten dzień do „tylko rezerwacje telefoniczne”?<br><small>予約が' + CAP_WARN_AT + '名以上になりました。この日を「電話予約のみ」に制限しますか？</small></div>' +
+    const dd = esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)), pk = dayPeak_(d);
+    const win = pk.from ? esc(pk.from + '–' + pk.to) : '';
+    return '<div class="cap-row"><div class="ob-t"><b>⚠️ ' + dd + (win ? ' · 🕐 ' + win : '') + ' — ' + pk.g + ' / ' + SEATS_MAX + ' os. / 名</b>' +
+      'W ciągu 2 godzin' + (win ? ' (' + win + ')' : '') + ' jest już ' + pk.g + ' os. Ograniczyć ten dzień do „tylko rezerwacje telefoniczne”?' +
+      '<br><small>2時間の間' + (win ? '（' + win + '）' : '') + 'の予約が' + CAP_WARN_AT + '名以上になりました。この日を「電話予約のみ」に制限しますか？</small></div>' +
       '<button type="button" onclick="toggleOnline_(\''+d+'\',true)">📵 Tak — tylko telefon<small>はい・電話予約のみにする</small></button>' +
       '<button type="button" class="later" onclick="CAP_LATER[\''+d+'\']=1;renderCapWarn_()">Później<small>あとで</small></button></div>';
   }).join('');
@@ -580,7 +607,7 @@ function renderOnlineBar_(){
       '<button type="button" id="ob-btn" onclick="toggleOnline_(\''+day+'\',false)">🌐 Włącz online z powrotem<small>ネット予約を再開する</small></button>';
   } else {
     bar.className = 'on';
-    bar.innerHTML = '<div class="ob-t"><b>🌐 ' + dd + ' — rezerwacje online: WŁĄCZONE</b><small>この日はHP・アプリからのネット予約を受付中 · 👥 ' + dayGuests_(day) + ' / ' + SEATS_MAX + ' os. / 名</small></div>' +
+    bar.innerHTML = '<div class="ob-t"><b>🌐 ' + dd + ' — rezerwacje online: WŁĄCZONE</b><small>この日はHP・アプリからのネット予約を受付中 · 👥 ' + dayGuests_(day) + ' os. / 名 · max 2h: ' + (function(pk){return pk.g + ' / ' + SEATS_MAX + (pk.from ? ' (' + pk.from + '–' + pk.to + ')' : '');})(dayPeak_(day)) + '</small></div>' +
       '<button type="button" id="ob-btn" onclick="toggleOnline_(\''+day+'\',true)">📵 Tylko telefon w tym dniu<small>この日は電話予約のみにする</small></button>';
   }
 }
@@ -652,7 +679,7 @@ function renderCal_(list, today){
     cnt += rows.length; gsum += g;
     const shown = rows.slice(0,4).map(r => '🕐'+esc(r.time||'?')+' ×'+esc(r.guests)).join('<br>') + (rows.length > 4 ? '<br>+' + (rows.length-4) : '');
     const blk = BLOCKED.indexOf(ds) >= 0;
-    html += '<button type="button" class="cal-c'+(ds===today?' today':'')+(rows.length?' has':'')+(blk?' blk':'')+(!blk && g >= CAP_WARN_AT ? ' full' : '')+'" onclick="calDay_(\''+ds+'\')">'
+    html += '<button type="button" class="cal-c'+(ds===today?' today':'')+(rows.length?' has':'')+(blk?' blk':'')+(!blk && peak2h_(rows.filter(r => statusClass(r.status) !== 'grey')).g >= CAP_WARN_AT ? ' full' : '')+'" onclick="calDay_(\''+ds+'\')">'
       + '<b>'+pad(dt.getDate())+'.'+pad(dt.getMonth()+1)+'</b>'+(ds===today?' ⭐':'')
       + (blk ? '<span class="cal-blk">📵 tel. / 電話のみ</span>' : '')
       + (rows.length ? '<span class="cal-n">'+rows.length+' rez. / '+g+' os.</span>'+shown : '<span class="cal-n">—</span>') + '</button>';
