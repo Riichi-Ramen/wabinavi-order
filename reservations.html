@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.4-upcoming-only-20261211 -->
+<!-- reservations.html ・ v2.5-online-block-20261211 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -133,7 +133,7 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 .guest-info.warn{background:rgba(192,57,43,.07);border-color:rgba(192,57,43,.35);color:#8e2b20}
 .guest-info button{margin-top:.4rem;background:#fff;border:1.5px solid currentColor;color:inherit;
   border-radius:8px;padding:.35rem .6rem;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit}
-.day-load{font-size:.75rem;color:var(--muted);margin-top:.5rem;line-height:1.6}
+.day-load{font-size:.75rem;color:var(--muted);margin-top:.5rem;line-height:1.6;white-space:pre-line}
 .tel-save{width:100%;max-width:560px;padding:1.05rem;border:none;border-radius:14px;cursor:pointer;
   background:var(--green);color:#fff;font-weight:700;font-size:1.05rem;font-family:inherit;
   box-shadow:0 5px 18px rgba(45,122,58,.32);margin-top:.3rem}
@@ -171,6 +171,32 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 .res.saving .mini{pointer-events:none}
 #toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:92vw;background:#7a1d12;color:#fff;
   font-size:.82rem;font-weight:700;border-radius:10px;padding:.65rem .9rem;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:50;display:none;line-height:1.5}
+/* 2026-12-11 📵 ネット予約の一時停止（日ごと）。日を開くと一覧の上に大きく出す */
+#online-bar{width:100%;max-width:560px;display:none;border-radius:12px;padding:.7rem .8rem;margin:0 0 .7rem;
+  font-size:.82rem;line-height:1.45;align-items:center;gap:.6rem;flex-wrap:wrap}
+#online-bar.on{display:flex;background:rgba(45,122,58,.08);border:1.5px solid rgba(45,122,58,.4);color:#25602f}
+#online-bar.off{display:flex;background:#fdecea;border:2px solid var(--accent);color:#8e2418}
+#online-bar .ob-t{flex:1;min-width:180px}
+#online-bar .ob-t b{display:block;font-size:.92rem}
+#online-bar button{font-family:inherit;cursor:pointer;border-radius:10px;padding:.7rem .8rem;font-weight:700;font-size:.82rem;
+  line-height:1.25;min-width:170px;border:2px solid}
+#online-bar.on button{background:#fff;border-color:var(--accent);color:var(--accent)}
+#online-bar.off button{background:var(--green);border-color:var(--green);color:#fff}
+#online-bar button small{display:block;font-weight:400;font-size:.68rem}
+#online-bar button:disabled{opacity:.55}
+#cap-warn{width:100%;max-width:560px}
+.cap-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:#fff4d6;border:2px solid #d4a017;color:#6b4e00;
+  border-radius:12px;padding:.6rem .8rem;margin-bottom:.5rem;font-size:.8rem;line-height:1.45}
+.cap-row .ob-t{flex:1;min-width:180px}
+.cap-row b{display:block;font-size:.9rem}
+.cap-row button{font-family:inherit;cursor:pointer;border-radius:10px;padding:.6rem .8rem;font-weight:700;font-size:.8rem;line-height:1.25;
+  background:var(--accent);border:2px solid var(--accent);color:#fff;min-width:160px}
+.cap-row button small{display:block;font-weight:400;font-size:.66rem}
+.cap-row .later{background:#fff;color:#6b4e00;border-color:#d4a017;min-width:0}
+.cal-c.full{background:#fff4d6}
+.cal-c.blk{border:2px solid var(--accent)}
+.cal-blk{display:block;background:var(--accent);color:#fff;border-radius:4px;font-weight:700;font-size:.56rem;padding:0 .15rem;margin-top:.1rem}
+.day-pick{font-family:inherit;font-size:.74rem;border:1.5px solid var(--border);border-radius:8px;padding:.25rem .35rem;color:var(--text);background:#fff}
 .spin-note{font-size:.72rem;color:var(--muted);text-align:center;margin-top:-1.2rem;margin-bottom:1.5rem}
 
 /* 2026-12-09 HACCP 正常／異常の申告（SANEPIDボタンから。haccp.html を開かず、この画面の中で完結） */
@@ -229,11 +255,15 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <span><span id="sum-text"></span> <small id="sync-note" style="color:var(--warn);font-weight:700"></small></span>
     <button class="refresh" onclick="load()">🔄 Odśwież / 更新</button>
   </div>
+  <div id="cap-warn"></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;max-width:560px;margin:.2rem 0 .3rem">
     <button type="button" id="cal-toggle" class="refresh" style="text-decoration:none" onclick="toggleCal_()"></button>
     <span id="cal-sum" style="font-size:.7rem;color:var(--muted)"></span>
+    <label style="font-size:.7rem;color:var(--muted);white-space:nowrap">🗓 Inny dzień / 別の日
+      <input type="date" class="day-pick" id="day-pick" onchange="if(this.value)calDay_(this.value)"></label>
   </div>
   <div id="cal-grid" style="width:100%;max-width:560px;margin-bottom:.8rem"></div>
+  <div id="online-bar"></div>
   <div class="qk">
     <a class="qk-b" href="staff.html#scan" target="_blank" rel="noopener">📷 Skan członka<small>QR読取・pt付与</small></a>
     <a class="qk-b" href="staff.html#support" target="_blank" rel="noopener">🔎 Sprawdź członka<small>会員照会・pt確認</small></a>
@@ -419,6 +449,28 @@ let TODAY = '';
 let LOAD_FAIL = '';
 // 2026-12-09 高速化：一覧は「今日以降」を1回だけ読み、今日／今後／カレンダー／日付タップはその写し(DATA)から切り出す。
 //   （以前は一覧とカレンダー用に毎回2回読み、カレンダーは全期間の履歴を丸ごと取っていた）
+// 👥 2026-12-11（店主指示）：席数は最大33。1日の予約人数が20名以上になったら、
+//    「ネット予約を制限しますか？」の警告をパネル上部に出す（自動では止めない。押すのは係員）。
+const SEATS_MAX = 33, CAP_WARN_AT = 20;
+let CAP_LATER = {};   // 「あとで」を押した日（この画面を開いている間だけ隠す）
+function dayGuests_(day){
+  return hideDupCancelled_(DATA).filter(r => r.date === day && statusClass(r.status) !== 'grey')
+    .reduce((n,r) => n + (parseInt(r.guests,10)||0), 0);
+}
+function renderCapWarn_(){
+  const box = document.getElementById('cap-warn'); if (!box) return;
+  const days = {};
+  hideDupCancelled_(DATA).forEach(r => { if (r.date >= TODAY && statusClass(r.status) !== 'grey') days[r.date] = 1; });
+  const hit = Object.keys(days).sort().filter(d => BLOCKED.indexOf(d) < 0 && !CAP_LATER[d] && dayGuests_(d) >= CAP_WARN_AT);
+  box.innerHTML = hit.map(d => {
+    const dd = esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)), g = dayGuests_(d);
+    return '<div class="cap-row"><div class="ob-t"><b>⚠️ ' + dd + ' — ' + g + ' / ' + SEATS_MAX + ' os. / 名</b>' +
+      'Dużo rezerwacji. Ograniczyć rezerwacje online (tylko telefon)?<br><small>予約が' + CAP_WARN_AT + '名以上になりました。この日のネット予約を制限しますか？（電話予約のみにする）</small></div>' +
+      '<button type="button" onclick="toggleOnline_(\''+d+'\',true)">📵 Tak — tylko telefon<small>はい・電話予約のみにする</small></button>' +
+      '<button type="button" class="later" onclick="CAP_LATER[\''+d+'\']=1;renderCapWarn_()">Później<small>あとで</small></button></div>';
+  }).join('');
+}
+let BLOCKED = [];   // 📵 ネット予約を止めた日（サーバーが一覧と一緒に返す）
 let DATA = [], DATA_RANGE = '', DATA_AT = 0, LOAD_SEQ = 0, PENDING = 0, REFRESH_T = null, FLUSH_T = null;
 const SAVING = {};
 // 当日分の一覧を端末に控え、次に開いたときまず控えを即表示してから裏で最新に更新する。
@@ -501,7 +553,54 @@ function viewList_(){
 }
 function renderAll_(){
   render(viewList_());
+  renderOnlineBar_();
+  renderCapWarn_();
   if (!CAL_HIDDEN) renderCal_(DATA, TODAY);
+}
+// 📵 その日のネット予約の受付状態と切替ボタン（日を開いているときだけ出す）
+function renderOnlineBar_(){
+  const bar = document.getElementById('online-bar'); if (!bar) return;
+  const day = RANGE === 'today' ? TODAY : (/^\d{4}-\d{2}-\d{2}$/.test(RANGE) ? RANGE : '');
+  if (RANGE === 'upcoming'){
+    const fut = BLOCKED.filter(d => d >= TODAY);
+    if (fut.length){
+      bar.className = 'off';
+      bar.innerHTML = '<div class="ob-t"><b>📵 Tylko telefon / 電話予約のみの日</b>' +
+        fut.map(d => '<a href="#" style="color:inherit;font-weight:700;margin-right:.5rem" onclick="calDay_(\''+d+'\');return false">' + esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)) + '</a>').join('') +
+        '<br><small>Dotknij daty, aby włączyć z powrotem / 日付を押すと再開できます</small></div>';
+    } else { bar.className = ''; bar.innerHTML = ''; }
+    return;
+  }
+  if (!day || !TODAY || day < TODAY){ bar.className = ''; bar.innerHTML = ''; return; }
+  const dd = esc(day.slice(8,10)+'.'+day.slice(5,7));
+  if (BLOCKED.indexOf(day) >= 0){
+    bar.className = 'off';
+    bar.innerHTML = '<div class="ob-t"><b>📵 ' + dd + ' — TYLKO TELEFON</b>Rezerwacje online wyłączone. Strona pokazuje gościom: „tylko telefonicznie”.' +
+      '<br><small>この日はネット予約を停止中。HP・アプリには「電話予約のみ」と表示されます。</small></div>' +
+      '<button type="button" id="ob-btn" onclick="toggleOnline_(\''+day+'\',false)">🌐 Włącz online z powrotem<small>ネット予約を再開する</small></button>';
+  } else {
+    bar.className = 'on';
+    bar.innerHTML = '<div class="ob-t"><b>🌐 ' + dd + ' — rezerwacje online: WŁĄCZONE</b><small>この日はHP・アプリからのネット予約を受付中 · 👥 ' + dayGuests_(day) + ' / ' + SEATS_MAX + ' os. / 名</small></div>' +
+      '<button type="button" id="ob-btn" onclick="toggleOnline_(\''+day+'\',true)">📵 Tylko telefon w tym dniu<small>この日は電話予約のみにする</small></button>';
+  }
+}
+async function toggleOnline_(day, block){
+  const dd = day.slice(8,10)+'.'+day.slice(5,7)+'.'+day.slice(0,4);
+  const q = block
+    ? '📵 ' + dd + '\nWyłączyć rezerwacje online w tym dniu? Goście zobaczą: „tylko telefonicznie”.\nこの日のネット予約を止めますか？（電話予約は今までどおり受けられます）'
+    : '🌐 ' + dd + '\nWłączyć z powrotem rezerwacje online?\nこの日のネット予約を再開しますか？';
+  if (!confirm(q)) return;
+  const btn = document.getElementById('ob-btn'); if (btn) btn.disabled = true;
+  try{
+    const d = await postGAS({ action:'staffOnlineBlock', password: PW, date: day, block: !!block }, 25000);
+    if (!d || d.status !== 'ok') throw new Error((d && d.message) || '');
+    BLOCKED = Array.isArray(d.dates) ? d.dates : BLOCKED;
+    saveCache_();
+    toast_(block ? '📵 ' + dd + ' — tylko telefon / 電話予約のみにしました' : '🌐 ' + dd + ' — online włączone / ネット予約を再開しました');
+  }catch(e){
+    toast_('⚠️ Nie zapisano — spróbuj ponownie / 保存できませんでした。もう一度押してください' + (e && e.message ? '\n' + e.message : ''));
+  }
+  renderAll_();
 }
 function setSync_(m){ const e = document.getElementById('sync-note'); if (e) e.textContent = m || ''; }
 let toastT_ = null;
@@ -518,7 +617,7 @@ function scheduleRefresh_(){
 function saveCache_(){
   if (!LIST_CACHE_ON) return;
   try {
-    localStorage.setItem(LC_KEY, JSON.stringify({ day: ymd(new Date()), today: TODAY, at: Date.now(),
+    localStorage.setItem(LC_KEY, JSON.stringify({ day: ymd(new Date()), today: TODAY, at: Date.now(), blocked: BLOCKED,
       list: DATA.filter(r => r.date >= TODAY) }));
   } catch (e) {}
 }
@@ -530,6 +629,7 @@ function restoreCache_(){
     if (!c) return;
     if (c.day === ymd(new Date()) && Array.isArray(c.list) && c.today){
       TODAY = c.today; DATA = c.list; DATA_RANGE = 'upcoming'; DATA_AT = c.at || 1;
+      BLOCKED = Array.isArray(c.blocked) ? c.blocked : [];
       renderAll_(); setSync_('⏳ 更新中… / Odświeżam…');
     } else clearCache_();   // 翌日以降の控えは使わない
   } catch (e) { clearCache_(); }
@@ -551,8 +651,10 @@ function renderCal_(list, today){
     const g = rows.reduce((n,r) => n + (parseInt(r.guests,10)||0), 0);
     cnt += rows.length; gsum += g;
     const shown = rows.slice(0,4).map(r => '🕐'+esc(r.time||'?')+' ×'+esc(r.guests)).join('<br>') + (rows.length > 4 ? '<br>+' + (rows.length-4) : '');
-    html += '<button type="button" class="cal-c'+(ds===today?' today':'')+(rows.length?' has':'')+'" onclick="calDay_(\''+ds+'\')">'
+    const blk = BLOCKED.indexOf(ds) >= 0;
+    html += '<button type="button" class="cal-c'+(ds===today?' today':'')+(rows.length?' has':'')+(blk?' blk':'')+(!blk && g >= CAP_WARN_AT ? ' full' : '')+'" onclick="calDay_(\''+ds+'\')">'
       + '<b>'+pad(dt.getDate())+'.'+pad(dt.getMonth()+1)+'</b>'+(ds===today?' ⭐':'')
+      + (blk ? '<span class="cal-blk">📵 tel. / 電話のみ</span>' : '')
       + (rows.length ? '<span class="cal-n">'+rows.length+' rez. / '+g+' os.</span>'+shown : '<span class="cal-n">—</span>') + '</button>';
   }
   html += '</div><p style="font-size:.66rem;color:var(--muted);text-align:center;margin:.3rem 0 0">Dotknij dnia — lista / 日をタップすると、その日の一覧</p>';
@@ -608,6 +710,7 @@ async function load(silentAuth){
     if (seq !== LOAD_SEQ || PENDING > 0){ return true; }
     TODAY = d.today;
     DATA = d.reservations || []; DATA_RANGE = want; DATA_AT = Date.now();
+    BLOCKED = Array.isArray(d.onlineBlocked) ? d.onlineBlocked : [];
     saveCache_();
     renderAll_();
     setSync_('');
@@ -842,7 +945,7 @@ function buildDateChips(){
     const lab = labels[i] || (d.getDate()+'/'+(d.getMonth()+1));
     const closed = TEL_CLOSED_DAYS.indexOf(d.getDay()) >= 0;
     html += `<button class="chip ${closed?'risky':''}" data-date="${v}" onclick="pickDate('${v}')">
-      ${lab}<small>${DAY_PL[d.getDay()].split(' / ')[1]}${closed?' 休':''}</small></button>`;
+      ${lab}<small>${DAY_PL[d.getDay()].split(' / ')[1]}${closed?' 休':''}${BLOCKED.indexOf(v)>=0?' 📵':''}</small></button>`;
   }
   box.innerHTML = html;
 }
@@ -876,6 +979,7 @@ async function loadDay(date){
     box.textContent = list.length
       ? `📋 Ten dzień / この日： ${list.length} rezerwacji / 件 · ${g} osób / 名`
       : '📋 Ten dzień / この日： まだ予約はありません / brak rezerwacji';
+    if (BLOCKED.indexOf(date) >= 0) box.textContent += '\n📵 Online wyłączone — telefon OK / ネット予約停止中の日（電話では受付できます）';
   }catch(e){
     box.textContent = '⚠️ 予約状況を取得できませんでした（登録は可能です）';
   }
