@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.5-online-block-20261211 -->
+<!-- reservations.html ・ v2.5.1-online-block-20261211 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -465,7 +465,7 @@ function renderCapWarn_(){
   box.innerHTML = hit.map(d => {
     const dd = esc(d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4)), g = dayGuests_(d);
     return '<div class="cap-row"><div class="ob-t"><b>⚠️ ' + dd + ' — ' + g + ' / ' + SEATS_MAX + ' os. / 名</b>' +
-      'Dużo rezerwacji. Ograniczyć rezerwacje online (tylko telefon)?<br><small>予約が' + CAP_WARN_AT + '名以上になりました。この日のネット予約を制限しますか？（電話予約のみにする）</small></div>' +
+      'Ograniczyć ten dzień do „tylko rezerwacje telefoniczne”?<br><small>予約が' + CAP_WARN_AT + '名以上になりました。この日を「電話予約のみ」に制限しますか？</small></div>' +
       '<button type="button" onclick="toggleOnline_(\''+d+'\',true)">📵 Tak — tylko telefon<small>はい・電話予約のみにする</small></button>' +
       '<button type="button" class="later" onclick="CAP_LATER[\''+d+'\']=1;renderCapWarn_()">Później<small>あとで</small></button></div>';
   }).join('');
