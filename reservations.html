@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.5.3-cap-occupancy-20261211 -->
+<!-- reservations.html ・ v2.5.4-online-bar-slim-20261211 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -174,13 +174,16 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 /* 2026-12-11 📵 ネット予約の一時停止（日ごと）。日を開くと一覧の上に大きく出す */
 #online-bar{width:100%;max-width:560px;display:none;border-radius:12px;padding:.7rem .8rem;margin:0 0 .7rem;
   font-size:.82rem;line-height:1.45;align-items:center;gap:.6rem;flex-wrap:wrap}
-#online-bar.on{display:flex;background:rgba(45,122,58,.08);border:1.5px solid rgba(45,122,58,.4);color:#25602f}
+#online-bar.on{display:flex;background:none;border:0;border-bottom:1px dashed rgba(45,122,58,.35);border-radius:0;
+  padding:.15rem .1rem .3rem;margin:0 0 .5rem;color:#4a6b50;font-size:.72rem;line-height:1.35;gap:.4rem;flex-wrap:nowrap}
+#online-bar.on .ob-t{min-width:0}
+#online-bar.on button{padding:.2rem .5rem;font-size:.7rem;font-weight:600;min-width:0;border-width:1px;border-radius:7px;white-space:nowrap;
+  background:#fff;border-color:rgba(176,48,32,.45);color:var(--accent)}
 #online-bar.off{display:flex;background:#fdecea;border:2px solid var(--accent);color:#8e2418}
 #online-bar .ob-t{flex:1;min-width:180px}
 #online-bar .ob-t b{display:block;font-size:.92rem}
 #online-bar button{font-family:inherit;cursor:pointer;border-radius:10px;padding:.7rem .8rem;font-weight:700;font-size:.82rem;
   line-height:1.25;min-width:170px;border:2px solid}
-#online-bar.on button{background:#fff;border-color:var(--accent);color:var(--accent)}
 #online-bar.off button{background:var(--green);border-color:var(--green);color:#fff}
 #online-bar button small{display:block;font-weight:400;font-size:.68rem}
 #online-bar button:disabled{opacity:.55}
@@ -614,8 +617,9 @@ function renderOnlineBar_(){
       '<button type="button" id="ob-btn" onclick="toggleOnline_(\''+day+'\',false)">🌐 Włącz online z powrotem<small>ネット予約を再開する</small></button>';
   } else {
     bar.className = 'on';
-    bar.innerHTML = '<div class="ob-t"><b>🌐 ' + dd + ' — rezerwacje online: WŁĄCZONE</b><small>この日はHP・アプリからのネット予約を受付中 · 👥 ' + dayGuests_(day) + ' os. / 名 · max w lokalu / 同時最大: ' + (function(pk){return pk.g + ' / ' + SEATS_MAX + (pk.at ? ' (' + pk.at + '–' + pk.to + ')' : '');})(dayPeak_(day)) + '</small></div>' +
-      '<button type="button" id="ob-btn" onclick="toggleOnline_(\''+day+'\',true)">📵 Tylko telefon w tym dniu<small>この日は電話予約のみにする</small></button>';
+    // 年に1〜2回しか使わないので、受付中のときは目立たない1行だけにする（2026-12-11 店主指示）
+    bar.innerHTML = '<div class="ob-t">🌐 ' + dd + ' online ✓ / ネット予約受付中 · 👥 ' + dayGuests_(day) + ' os. · max w lokalu / 同時最大 ' + (function(pk){return pk.g + '/' + SEATS_MAX + (pk.at ? ' (' + pk.at + '–' + pk.to + ')' : '');})(dayPeak_(day)) + '</div>' +
+      '<button type="button" id="ob-btn" title="Tylko telefon w tym dniu / この日は電話予約のみにする" onclick="toggleOnline_(\''+day+'\',true)">📵 Tylko tel. / 電話のみ</button>';
   }
 }
 async function toggleOnline_(day, block){
