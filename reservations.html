@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.3-haccp-persons-20261210 -->
+<!-- reservations.html ・ v2.4-upcoming-only-20261211 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -224,7 +224,6 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
   <div class="tabs">
     <button class="tab active" id="tab-today" onclick="setRange('today')">📅 Dziś / 今日</button>
     <button class="tab" id="tab-upcoming" onclick="setRange('upcoming')">🔜 Nadchodzące / 今後</button>
-    <button class="tab" id="tab-all" onclick="setRange('all')">🗂 Wszystkie / 全件</button>
   </div>
   <div class="summary">
     <span><span id="sum-text"></span> <small id="sync-note" style="color:var(--warn);font-weight:700"></small></span>
@@ -466,15 +465,14 @@ function showLoginErr(m, ok){
 
 function setRange(r){
   RANGE = r;
-  ['today','upcoming','all'].forEach(x =>
+  ['today','upcoming'].forEach(x =>
     document.getElementById('tab-'+x).classList.toggle('active', x === r));
-  if (r === 'all' && DATA_RANGE !== 'all'){ load(); return; }   // 全件だけは別に読む
   if (DATA_AT){ renderAll_(); refreshIfStale_(20); } else load();
 }
 // 📆 2週間カレンダー（今日を先頭に14日間。日をタップすると、その日の一覧）
 function calDay_(date){
   RANGE = date;
-  ['today','upcoming','all'].forEach(x => document.getElementById('tab-'+x).classList.remove('active'));
+  ['today','upcoming'].forEach(x => document.getElementById('tab-'+x).classList.remove('active'));
   if (DATA_AT){ renderAll_(); refreshIfStale_(20); } else load();
 }
 // 常時表示（隠す／表示の切替は端末に記憶）
@@ -495,7 +493,7 @@ function toggleCal_(){
 }
 // 手元の写し(DATA)から、いまのタブに出す分を切り出す
 function viewList_(){
-  if (RANGE === 'all') return DATA;
+  // 2026-12-11：「全件」タブは廃止（店主指示）。過去の予約は読まず・出さない（今日以降だけ）
   const base = DATA.filter(r => r.date >= TODAY);
   if (RANGE === 'upcoming') return base;
   if (RANGE === 'today') return base.filter(r => r.date === TODAY);
@@ -579,10 +577,10 @@ async function loadWkCode_(){
 }
 
 async function load(silentAuth){
-  const want = (RANGE === 'all') ? 'all' : 'upcoming';
+  const want = 'upcoming';   // 2026-12-11：過去の履歴は読まない（反応速度優先・全件タブ廃止）
   const seq = ++LOAD_SEQ;
   const area = document.getElementById('list-area');
-  const haveView = !!DATA_AT && (want === 'upcoming' || DATA_RANGE === 'all');
+  const haveView = !!DATA_AT;
   if (!haveView) area.innerHTML = '<div class="spinner"></div><div class="spin-note">読み込み中… / Ładowanie…</div>';
   else setSync_('⏳ 更新中… / Odświeżam…');
   try{

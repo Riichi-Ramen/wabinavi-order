@@ -65,7 +65,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <header>
   <h1>🍜 Wabi Navi — Instrukcja obsługi</h1>
   <div class="sub">日常操作マニュアル / Codzienne operacje</div>
-  <div class="ver">System v8.50 · Toruń</div>
+  <div class="ver">System v8.51 · Toruń</div>
 </header>
 
 <div class="intro">
@@ -476,9 +476,9 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
   <h3 style="margin-top:1.1rem;font-size:.98rem;color:var(--ink)">
     Gość dzwoni, żeby odwołać <span style="font-weight:400;color:var(--muted);font-size:.8rem">/ 取消の電話を受けたら</span></h3>
   <ol>
-    <li>Otwórz panel rezerwacji → zakładka <b>🔜 Nadchodzące</b>
-        (dla dalszych terminów: <b>🗂 Wszystkie</b>).
-      <span class="pl">予約一覧を開き <b>🔜 今後</b> タブへ（先の日付は <b>🗂 全件</b>）。</span></li>
+    <li>Otwórz panel rezerwacji → zakładka <b>🔜 Nadchodzące</b> (wszystkie rezerwacje od dziś, także dalsze terminy) albo dotknij dnia w kalendarzu.
+        Przeszłe rezerwacje nie są pokazywane (szybsze działanie) — zostają w arkuszu.
+      <span class="pl">予約一覧を開き <b>🔜 今後</b> タブへ（今日以降の予約がすべて出ます。先の日付も含む）。カレンダーの日をタップしても可。過去の予約は画面に出しません（動作を速くするため。シートには残っています）。</span></li>
     <li>Znajdź rezerwację. <b>Potwierdź nazwisko, dzień, godzinę i numer telefonu</b> —
         żeby nie anulować cudzej.
       <span class="pl">該当の予約を探し、<b>氏名・日付・時間・電話番号を必ず確認</b>（他の方の予約を消さないため）。</span></li>
@@ -1381,8 +1381,8 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
     <tr><td>Menu puste w aplikacji <span class="jp">/ メニューが空</span></td>
         <td>Sprawdź połączenie internetu <span class="jp">/ ネット接続を確認</span></td></tr>
     <tr><td>Nie widzę rezerwacji gościa <span class="jp">/ 予約が見つからない</span></td>
-        <td>Zakładka „Dziś" pokazuje tylko dzisiaj — sprawdź <b>🔜 Nadchodzące</b> lub <b>🗂 Wszystkie</b>
-          <span class="jp">/「今日」タブは本日のみ。<b>🔜 今後</b>か<b>🗂 全件</b>を見る</span></td></tr>
+        <td>Zakładka „Dziś" pokazuje tylko dzisiaj — sprawdź <b>🔜 Nadchodzące</b>. Przeszłych rezerwacji panel nie pokazuje — są w arkuszu „Rezerwacje” (wiersze ukryte; właściciel: <code>showAllReservations</code>)
+          <span class="jp">/「今日」タブは本日のみ。<b>🔜 今後</b>を見る。過去の予約は画面に出ません（シート「予約 / Rezerwacje」に非表示で残っています。店主は showAllReservations で表示可）</span></td></tr>
     <tr><td>Gość nie dostał e-maila <span class="jp">/ 確認メールが届かない</span></td>
         <td>Rezerwacja telefoniczna <b>bez e-maila</b> go nie wysyła — podaj numer rezerwacji ustnie
           <span class="jp">/ メール未登録の電話予約では送信されません。予約番号を口頭で伝える</span></td></tr>
@@ -1496,7 +1496,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 
 <div class="foot">
   📍 Wabi Navi — ul. Małe Garbary 5A, 87-100 Toruń<br>
-  和美なび · System v8.50 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
+  和美なび · System v8.51 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
 </div>
 </div>
 
