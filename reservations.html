@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.5.4-online-bar-slim-20261211 -->
+<!-- reservations.html ・ v2.5.5-online-bar-near-datepick-20261211 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -175,7 +175,7 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 #online-bar{width:100%;max-width:560px;display:none;border-radius:12px;padding:.7rem .8rem;margin:0 0 .7rem;
   font-size:.82rem;line-height:1.45;align-items:center;gap:.6rem;flex-wrap:wrap}
 #online-bar.on{display:flex;background:none;border:0;border-bottom:1px dashed rgba(45,122,58,.35);border-radius:0;
-  padding:.15rem .1rem .3rem;margin:0 0 .5rem;color:#4a6b50;font-size:.72rem;line-height:1.35;gap:.4rem;flex-wrap:nowrap}
+  padding:.15rem .1rem .3rem;margin:0 0 .4rem;color:#4a6b50;font-size:.72rem;line-height:1.35;gap:.4rem;flex-wrap:nowrap}
 #online-bar.on .ob-t{min-width:0}
 #online-bar.on button{padding:.2rem .5rem;font-size:.7rem;font-weight:600;min-width:0;border-width:1px;border-radius:7px;white-space:nowrap;
   background:#fff;border-color:rgba(176,48,32,.45);color:var(--accent)}
@@ -265,8 +265,9 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
     <label style="font-size:.7rem;color:var(--muted);white-space:nowrap">🗓 Inny dzień / 別の日
       <input type="date" class="day-pick" id="day-pick" onchange="if(this.value)calDay_(this.value)"></label>
   </div>
-  <div id="cal-grid" style="width:100%;max-width:560px;margin-bottom:.8rem"></div>
+  <!-- 2026-12-11 店主指示：「別の日」の日付入力のすぐ下に置き、選んだ日の受付状態と「電話のみ」ボタンを近くで操作できるようにする -->
   <div id="online-bar"></div>
+  <div id="cal-grid" style="width:100%;max-width:560px;margin-bottom:.8rem"></div>
   <div class="qk">
     <a class="qk-b" href="staff.html#scan" target="_blank" rel="noopener">📷 Skan członka<small>QR読取・pt付与</small></a>
     <a class="qk-b" href="staff.html#support" target="_blank" rel="noopener">🔎 Sprawdź członka<small>会員照会・pt確認</small></a>
