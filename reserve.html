@@ -240,7 +240,9 @@ async function load(idOverride, emailOverride){
 
 function render(){
   const st = document.getElementById('v-status');
-  st.textContent = RES.status;
+  // 2026-12-13：お客様の画面には「No-show」と出さない（中立の表示にする。スタッフ画面・台帳の値は変えない）
+  st.textContent = RES.status.indexOf('No-show') >= 0
+    ? 'Rezerwacja zakończona / Reservation closed / ご予約は終了しました' : RES.status;
   st.className = 'res-status' +
     (RES.status.indexOf('キャンセル')>=0 || RES.status.indexOf('No-show')>=0 ? ' cancelled' :
      RES.status.indexOf('来店済')>=0 ? ' arrived' : '');

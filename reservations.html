@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.5.7-noshow-pl-20261213 -->
+<!-- reservations.html ・ v2.5.8-noshow-undo-20261213 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -51,6 +51,7 @@ body{
 .res{background:rgba(255,252,245,0.95);border:1px solid rgba(192,57,43,0.18);border-radius:12px;
   width:100%;max-width:560px;padding:.9rem 1rem;margin-bottom:.5rem;box-shadow:0 3px 12px rgba(120,60,40,0.08)}
 .res.cancelled{opacity:.55}
+.res.cancelled.noshow{opacity:.8}
 .res-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
 .res-time{font-size:1.15rem;font-weight:700;color:var(--accent)}
 .res-guests{font-size:.95rem;font-weight:700;color:var(--text)}
@@ -833,7 +834,7 @@ function resCard(r){
   const sc = statusClass(r.status);
   const cancelled = sc === 'grey';
   const sv = !!SAVING[r.id];
-  return `<div class="res ${cancelled ? 'cancelled' : ''}${sv ? ' saving' : ''}">
+  return `<div class="res ${cancelled ? 'cancelled' : ''}${r.status.indexOf('No-show') >= 0 ? ' noshow' : ''}${sv ? ' saving' : ''}">
     <div class="res-top">
       <span class="res-time">🕐 ${esc(r.time)}</span>
       <span class="res-guests">👥 ${esc(r.guests)}</span>
@@ -855,6 +856,10 @@ function resCard(r){
       <button class="mini mini-red" onclick="opCancel('${esc(r.id)}','${esc(r.name)}')">❌ Anuluj<br>取消</button>
       <button class="mini mini-grey" onclick="memo('${esc(r.id)}')">🗒 Memo</button>
     </div>`}
+    ${r.status.indexOf('No-show') >= 0 ? `<div class="res-actions">
+      <button class="mini mini-red" onclick="op('${esc(r.id)}','confirm')">↩️ Cofnij No-show<br>取り消し</button>
+      <button class="mini mini-green" onclick="op('${esc(r.id)}','arrived')">🍜 Przyszli<br>来店済</button>
+    </div>` : ''}
   </div>`;
 }
 
@@ -870,7 +875,7 @@ async function postGAS(payload, ms){
 
 // 2026-12-09 高速化：来店済・No-show・取消・メモは「押した瞬間に画面へ反映」→ 裏で送信 → 失敗したら元に戻して知らせる。
 //   以前は送信の完了を待って一覧を読み直していたため、その間ずっとぐるぐる表示だった。
-const ST_LABEL = { arrived:'🍜 来店済 / Zrealizowana', noshow:'👻 Nie przyszli / No-show', cancel:'❌ キャンセル / Anulowana' };
+const ST_LABEL = { confirm:'✅ 確定 / Potwierdzona', arrived:'🍜 来店済 / Zrealizowana', noshow:'👻 Nie przyszli / No-show', cancel:'❌ キャンセル / Anulowana' };
 async function staffOp_(id, extra, patch){
   if (SAVING[id]) return;                       // 同じ予約の連打は無視
   const r = DATA.find(x => x.id === id);
