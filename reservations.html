@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.5.6-more-functions-20261211 -->
+<!-- reservations.html ・ v2.5.7-noshow-pl-20261213 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -837,7 +837,7 @@ function resCard(r){
     <div class="res-top">
       <span class="res-time">🕐 ${esc(r.time)}</span>
       <span class="res-guests">👥 ${esc(r.guests)}</span>
-      <span class="res-status ${sc}">${esc(r.status)}${sv ? ' ⏳' : ''}</span>
+      <span class="res-status ${sc}">${esc(r.status.indexOf('No-show') >= 0 ? '👻 Nie przyszli / No-show' : r.status)}${sv ? ' ⏳' : ''}</span>
     </div>
     <div class="res-name">${esc(r.name)}
       ${r.memberId ? `<span class="member-badge">⭐ ${esc(r.memberRank)} ${esc(r.memberId)}</span>` : ''}
@@ -851,7 +851,7 @@ function resCard(r){
     ${r.memo ? `<div class="res-comment">🗒 Staff: ${esc(r.memo)}</div>` : ''}
     ${cancelled ? '' : `<div class="res-actions">
       <button class="mini mini-green" onclick="op('${esc(r.id)}','arrived')">🍜 Przyszli<br>来店済</button>
-      <button class="mini mini-grey" onclick="op('${esc(r.id)}','noshow')">👻 No-show</button>
+      <button class="mini mini-grey" onclick="op('${esc(r.id)}','noshow')">👻 Nie przyszli<br>No-show</button>
       <button class="mini mini-red" onclick="opCancel('${esc(r.id)}','${esc(r.name)}')">❌ Anuluj<br>取消</button>
       <button class="mini mini-grey" onclick="memo('${esc(r.id)}')">🗒 Memo</button>
     </div>`}
@@ -870,7 +870,7 @@ async function postGAS(payload, ms){
 
 // 2026-12-09 高速化：来店済・No-show・取消・メモは「押した瞬間に画面へ反映」→ 裏で送信 → 失敗したら元に戻して知らせる。
 //   以前は送信の完了を待って一覧を読み直していたため、その間ずっとぐるぐる表示だった。
-const ST_LABEL = { arrived:'🍜 来店済 / Zrealizowana', noshow:'👻 No-show', cancel:'❌ キャンセル / Anulowana' };
+const ST_LABEL = { arrived:'🍜 来店済 / Zrealizowana', noshow:'👻 Nie przyszli / No-show', cancel:'❌ キャンセル / Anulowana' };
 async function staffOp_(id, extra, patch){
   if (SAVING[id]) return;                       // 同じ予約の連打は無視
   const r = DATA.find(x => x.id === id);
@@ -1337,7 +1337,7 @@ async function lookupGuest(q){
     if (h){
       const parts = [];
       if (h.visits)  parts.push('🍜 ' + h.visits + '回来店');
-      if (h.noshows) parts.push('👻 No-show ' + h.noshows + '回');
+      if (h.noshows) parts.push('👻 Nie przyszli (No-show) ' + h.noshows + '回');
       if (h.cancels) parts.push('❌ 取消 ' + h.cancels + '回');
       if (h.lastVisit) parts.push('前回 ' + h.lastVisit);
       if (parts.length) html += parts.join(' · ') + '<br>';
