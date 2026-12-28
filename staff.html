@@ -16,7 +16,7 @@
   } catch (e) {}
 })();
 </script>
-<meta name="wabi-version" content="staff-20261228-btnrename">
+<meta name="wabi-version" content="staff-20261228-howto">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Wabi Navi — Panel obsługi</title>
@@ -135,6 +135,19 @@ body{
 .mbtn.main{border:2px solid var(--accent);background:rgba(192,57,43,.06)}
 .mbtn.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mbtn.cur small{color:#fff}
+.hw-legend{font-size:.72rem;line-height:1.9;margin:.2rem 0 .7rem;color:var(--text)}
+.hw-t{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:.6rem .7rem;margin-bottom:.55rem}
+.hw-h{display:flex;align-items:center;gap:.6rem;margin-bottom:.3rem}
+.hw-i{font-size:1.8rem;line-height:1}
+.hw-n b{display:block;font-size:.92rem;color:var(--accent)}
+.hw-n small{display:block;font-size:.76rem;color:var(--text);font-weight:600}
+.hw-b{display:inline-block;font-size:.68rem;font-weight:700;border-radius:20px;padding:.12rem .55rem}
+.hw-s{background:#e3f2e6;color:#1f5429;border:1px solid #2d7a3a}
+.hw-m{background:#e3edfb;color:#1c4a8a;border:1px solid #2962b4}
+.hw-o{background:#f1e6d3;color:#6b4e00;border:1px solid #b8860b}
+.hw-l{margin:.4rem 0 0 1.2rem;font-size:.76rem;line-height:1.6}
+.hw-l li{margin-bottom:.25rem}
+.hw-x{font-size:.68rem;color:var(--muted);margin-top:.3rem}
 </style>
 </head>
 <body>
@@ -173,7 +186,7 @@ body{
     <a class="btn btn-secondary mbtn " href="books.html">📚 Książki<br><small>図書の貸出・返却</small></a>
     <a class="btn btn-secondary mbtn " href="books.html#list">📋 Wydane książki<br><small>貸出中の本（期限順）</small></a>
     <a class="btn btn-secondary mbtn " href="items.html">🚫 Wyprzedane<br><small>商品の表示・売切</small></a>
-    <button type="button" class="btn btn-secondary mbtn " data-pane="howto" onclick="showPane_('howto')">📖 Arkusze i poczta<br><small>シート・メールの手順</small></button>
+    <button type="button" class="btn btn-secondary mbtn " data-pane="howto" onclick="showPane_('howto')">🛠 Jak zmienić?<br><small>価格・写真・広告の変更方法</small></button>
     <button type="button" class="btn btn-secondary mbtn " data-pane="voucher-sell" onclick="openVoucher_('sell')">🎟 Sprzedaj bon<br><small>金券を販売</small></button>
     <button type="button" class="btn btn-secondary mbtn " data-pane="voucher-redeem" onclick="openVoucher_('redeem')">🎟 Użyj bonu<br><small>金券を使用</small></button>
     <a class="btn btn-secondary mbtn " href="nihongo.html" target="_blank" rel="noopener">🎌 Japoński / Quiz<br><small>日本語・クイズ（確認用）</small></a>
@@ -292,41 +305,20 @@ body{
 </div>
 
 <div class="card pane" id="pane-howto">
-  <div class="staff-title">📖 Arkusze i poczta / シート・メールの手順</div>
-  <div style="font-size:.68rem;color:var(--muted);margin-bottom:.5rem;line-height:1.5">
-    Te czynności wykonuje się w arkuszu Google lub e-mailem (brak osobnej strony). / これらはスプレッドシートかメールで行います（専用ページはありません）。</div>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">💰 Cena / 価格を変える・商品の入れ替え</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">Arkusz „メニュー / Menu” → kolumna <b>F</b> (cena), <b>G</b> (stan), <b>T</b> (pojemnik). Zmiana widoczna w ok. 1 min.<br>シート「メニュー / Menu」：<b>F列</b>＝価格、<b>G列</b>＝状態、<b>T列</b>＝容器代。書き換えて約1分で注文アプリとHPに反映。</div>
-    </details>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">🚫 Wyprzedane / 売り切れ・非表示</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">Kolumna <b>G</b>: 表示 / 売り切れ / 非表示 — albo strona <a href="items.html">items.html</a>.<br>メニューシートのG列プルダウン、または上の「商品の表示・売切」ページ。「売り切れ」は「表示」に戻せば即復活。</div>
-    </details>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">⭐ Polecane / おすすめ商品を掲載</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">Arkusz „おすすめ / Polecane” → nowy wiersz (A: ID dania, B: od, C: do, D: cena promo, E/F: znaczek PL/JP, G: kolejność). Po dacie w C znika sam.<br>シート「おすすめ / Polecane」に1行追加（A商品ID・B開始日・C終了日・D特価・E/Fバッジ・G順）。終了日を過ぎると自動で消えます。書き方は 🍜 Wabi Navi → ⭐ おすすめ。</div>
-    </details>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">📸 Zdjęcia / 掲載写真の追加・更新（メール）</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">E-mail na <b>wabinavi@gmail.com</b>, temat <b>foto:ID</b> (np. <b>foto:r4</b>), zdjęcie w załączniku. Temat MUSI zaczynać się od <b>foto:</b>. Ok. 10 min.<br>宛先 <b>wabinavi@gmail.com</b>、件名 <b>foto:商品ID</b>（例 foto:r4）、写真を添付。<b>件名は必ず foto: で始める</b>（無いと無視されます）。反映まで約10分。商品IDはメニューシートのB列。</div>
-    </details>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">📣 Promocja / 宣伝（SNS用の文面を自動作成）</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">Temat <b>foto:promo_nazwa</b> (np. foto:promo_lato), w treści 1–3 zdania po polsku → przyjdzie e-mail z tekstami na Facebook / Instagram / TikTok / WhatsApp.<br>件名 <b>foto:promo_名前</b>、本文に宣伝文（ポーランド語で1〜3文）→ 各SNS用の投稿文がメールで届きます。貼って投稿。</div>
-    </details>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">📣 Ogłoszenie na karcie / 会員カードの告知文（店主のみ）</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">Arkusz „📣 カード告知 / Ogłoszenie”. Tylko właściciel. / 店主専用のシート。従業員は変更しません。</div>
-    </details>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">🎌 Quiz i lekcje / クイズ・日本語講座のON/OFF</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">Arkusz → menu <b>🍜 Wabi Navi → ⚙️ Ustawienia / 設定</b> → Quiz / Lekcje ON/OFF.<br>スプレッドシート上部の「🍜 Wabi Navi」→「⚙️ 設定」から、クイズ・講座の公開を切り替えます。</div>
-    </details>
-    <details style="margin-bottom:.4rem;border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;background:rgba(255,255,255,.5)">
-      <summary style="font-weight:700;font-size:.8rem;cursor:pointer">🔑 Kod tygodnia / 今週のスタンプコード</summary>
-      <div style="font-size:.74rem;line-height:1.65;margin-top:.4rem">Arkusz „🔑 コード / Kod” (pierwsza zakładka). Zmienia się co wtorek rano. Podaj gościowi ustnie.<br>シートの最初のタブ「🔑 コード / Kod」の赤い数字。毎週火曜の朝に自動で変わります。お客様には口頭で伝えます。</div>
-    </details>
+  <div class="staff-title">🛠 Jak to zmienić? / 価格・写真・広告などの変更のしかた</div>
+  <div class="hw-legend">
+    <span class="hw-b hw-s">📊 スプレッドシート</span> = otwórz arkusz Google / Googleシートを開いて書き換える<br>
+    <span class="hw-b hw-m">✉️ メール</span> = wyślij e-mail / メールを送る<br>
+    <small>Nie ma osobnej strony — zmiany robi się w arkuszu lub mailem. / 専用ページはありません。シートかメールで行います。</small>
+  </div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">💰</span><div class="hw-n"><b>Zmiana ceny</b><small>価格を変える・商品の入れ替え</small></div></div><span class="hw-b hw-s">📊 スプレッドシート / Arkusz</span><ol class="hw-l"><li>Otwórz arkusz „メニュー / Menu” / シート「メニュー / Menu」を開く</li><li><b>F</b> = cena / 価格 ・ <b>G</b> = stan / 状態 ・ <b>T</b> = pojemnik / 容器代</li><li>Wpisz nową wartość → ok. 1 min i działa w aplikacji i na stronie / 書き換えて約1分で注文アプリとHPに反映</li></ol></div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">🚫</span><div class="hw-n"><b>Wyprzedane</b><small>売り切れ・非表示</small></div></div><span class="hw-b hw-s">📊 スプレッドシート / Arkusz</span><ol class="hw-l"><li>Kolumna <b>G</b>: 表示 / 売り切れ / 非表示 — lub strona <a href="items.html">items.html</a></li><li>Wróć na „表示” = od razu dostępne / 「表示」に戻せば即復活</li></ol></div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">⭐</span><div class="hw-n"><b>Polecane</b><small>おすすめ商品を掲載</small></div></div><span class="hw-b hw-s">📊 スプレッドシート / Arkusz</span><ol class="hw-l"><li>Arkusz „おすすめ / Polecane” → nowy wiersz / 1行追加</li><li>A: ID dania · B: od · C: do · D: cena promo · E/F: znaczek PL/JP · G: kolejność</li><li>Po dacie w C znika samo / 終了日(C)を過ぎると自動で消える</li></ol></div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">📸</span><div class="hw-n"><b>Zdjęcia</b><small>掲載写真の追加・更新</small></div></div><span class="hw-b hw-m">✉️ メール / E-mail</span><ol class="hw-l"><li>Adres / 宛先: <b>wabinavi@gmail.com</b></li><li>Temat / 件名: <b>foto:ID</b> (np. foto:r4) — <b>musi zaczynać się od foto:</b> / 必ず foto: で始める</li><li>Zdjęcie w załączniku / 写真を添付 → ok. 10 min / 約10分で反映</li></ol><div class="hw-x">ID dania = kolumna B arkusza menu / 商品IDはメニューシートのB列</div></div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">📣</span><div class="hw-n"><b>Promocja (SNS)</b><small>宣伝文を自動作成</small></div></div><span class="hw-b hw-m">✉️ メール / E-mail</span><ol class="hw-l"><li>Temat / 件名: <b>foto:promo_nazwa</b> (np. foto:promo_lato)</li><li>W treści 1–3 zdania po polsku / 本文にポーランド語で1〜3文</li><li>Przyjdzie e-mail z tekstami na FB / IG / TikTok / WhatsApp → wklej i opublikuj / 各SNS用の文面がメールで届く→貼って投稿</li></ol></div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">🔑</span><div class="hw-n"><b>Kod tygodnia</b><small>今週のスタンプコード</small></div></div><span class="hw-b hw-s">📊 スプレッドシート / Arkusz</span><ol class="hw-l"><li>Arkusz „🔑 コード / Kod” (pierwsza zakładka) — czerwone cyfry / 最初のタブの赤い数字</li><li>Zmienia się co wtorek rano / 毎週火曜の朝に自動で変わる</li><li>Podaj gościowi tylko ustnie / お客様には口頭で</li></ol></div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">🎌</span><div class="hw-n"><b>Quiz i lekcje</b><small>クイズ・日本語講座のON/OFF</small></div></div><span class="hw-b hw-s">📊 スプレッドシート / Arkusz</span><ol class="hw-l"><li>Arkusz → menu u góry <b>🍜 Wabi Navi → ⚙️ Ustawienia / 設定</b></li><li>Quiz / Lekcje: ON/OFF / 公開を切り替える</li></ol></div>
+<div class="hw-t"><div class="hw-h"><span class="hw-i">📣</span><div class="hw-n"><b>Ogłoszenie na karcie</b><small>会員カードの告知文</small></div></div><span class="hw-b hw-o">👤 店主のみ / Tylko właściciel</span><ol class="hw-l"><li>Arkusz „📣 カード告知 / Ogłoszenie” — pracownicy nie zmieniają / 従業員は変更しません</li></ol></div>
 </div>
 
 <div class="card pane" id="pane-points">
