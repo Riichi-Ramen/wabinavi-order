@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.5.8-noshow-undo-20261213 -->
+<!-- reservations.html ・ v2.5.9-closeddays-20261228 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -202,6 +202,8 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
 .cal-c.full{background:#fff4d6}
 .cal-c.blk{border:2px solid var(--accent)}
 .cal-blk{display:block;background:var(--accent);color:#fff;border-radius:4px;font-weight:700;font-size:.56rem;padding:0 .15rem;margin-top:.1rem}
+.cal-c.cls{background:#e9e4da;border:2px dashed #8a7f6c}
+.cal-cls{display:block;background:#6b5f4a;color:#fff;border-radius:4px;font-weight:700;font-size:.56rem;padding:0 .15rem;margin-top:.1rem}
 .day-pick{font-family:inherit;font-size:.74rem;border:1.5px solid var(--border);border-radius:8px;padding:.25rem .35rem;color:var(--text);background:#fff}
 .spin-note{font-size:.72rem;color:var(--muted);text-align:center;margin-top:-1.2rem;margin-bottom:1.5rem}
 
@@ -514,6 +516,7 @@ function renderCapWarn_(){
       '<button type="button" class="later" onclick="CAP_LATER[\''+d+'\']=1;renderCapWarn_()">Później<small>あとで</small></button></div>';
   }).join('');
 }
+let CLOSED = [];   // 🚫 休業日（シート「休業日」。サーバーが一覧と一緒に返す）
 let BLOCKED = [];   // 📵 ネット予約を止めた日（サーバーが一覧と一緒に返す）
 let DATA = [], DATA_RANGE = '', DATA_AT = 0, LOAD_SEQ = 0, PENDING = 0, REFRESH_T = null, FLUSH_T = null;
 const SAVING = {};
@@ -662,7 +665,7 @@ function scheduleRefresh_(){
 function saveCache_(){
   if (!LIST_CACHE_ON) return;
   try {
-    localStorage.setItem(LC_KEY, JSON.stringify({ day: ymd(new Date()), today: TODAY, at: Date.now(), blocked: BLOCKED,
+    localStorage.setItem(LC_KEY, JSON.stringify({ day: ymd(new Date()), today: TODAY, at: Date.now(), blocked: BLOCKED, closed: CLOSED,
       list: DATA.filter(r => r.date >= TODAY) }));
   } catch (e) {}
 }
@@ -675,6 +678,7 @@ function restoreCache_(){
     if (c.day === ymd(new Date()) && Array.isArray(c.list) && c.today){
       TODAY = c.today; DATA = c.list; DATA_RANGE = 'upcoming'; DATA_AT = c.at || 1;
       BLOCKED = Array.isArray(c.blocked) ? c.blocked : [];
+      CLOSED = Array.isArray(c.closed) ? c.closed : [];
       renderAll_(); setSync_('⏳ 更新中… / Odświeżam…');
     } else clearCache_();   // 翌日以降の控えは使わない
   } catch (e) { clearCache_(); }
@@ -696,10 +700,11 @@ function renderCal_(list, today){
     const g = rows.reduce((n,r) => n + (parseInt(r.guests,10)||0), 0);
     cnt += rows.length; gsum += g;
     const shown = rows.slice(0,4).map(r => '🕐'+esc(r.time||'?')+' ×'+esc(r.guests)).join('<br>') + (rows.length > 4 ? '<br>+' + (rows.length-4) : '');
-    const blk = BLOCKED.indexOf(ds) >= 0;
-    html += '<button type="button" class="cal-c'+(ds===today?' today':'')+(rows.length?' has':'')+(blk?' blk':'')+(!blk && peakOcc_(rows.filter(r => statusClass(r.status) !== 'grey')).g >= CAP_WARN_AT ? ' full' : '')+'" onclick="calDay_(\''+ds+'\')">'
+    const blk = BLOCKED.indexOf(ds) >= 0, cls = CLOSED.indexOf(ds) >= 0;
+    html += '<button type="button" class="cal-c'+(ds===today?' today':'')+(rows.length?' has':'')+(blk?' blk':'')+(cls?' cls':'')+(!blk && peakOcc_(rows.filter(r => statusClass(r.status) !== 'grey')).g >= CAP_WARN_AT ? ' full' : '')+'" onclick="calDay_(\''+ds+'\')">'
       + '<b>'+pad(dt.getDate())+'.'+pad(dt.getMonth()+1)+'</b>'+(ds===today?' ⭐':'')
       + (blk ? '<span class="cal-blk">📵 tel. / 電話のみ</span>' : '')
+      + (cls ? '<span class="cal-cls">🚫 Dzień wolny / 休業日</span>' : '')
       + (rows.length ? '<span class="cal-n">'+rows.length+' rez. / '+g+' os.</span>'+shown : '<span class="cal-n">—</span>') + '</button>';
   }
   html += '</div><p style="font-size:.66rem;color:var(--muted);text-align:center;margin:.3rem 0 0">Dotknij dnia — lista / 日をタップすると、その日の一覧</p>';
@@ -756,6 +761,7 @@ async function load(silentAuth){
     TODAY = d.today;
     DATA = d.reservations || []; DATA_RANGE = want; DATA_AT = Date.now();
     BLOCKED = Array.isArray(d.onlineBlocked) ? d.onlineBlocked : [];
+    CLOSED = Array.isArray(d.closedDates) ? d.closedDates : CLOSED;
     saveCache_();
     renderAll_();
     setSync_('');
@@ -992,9 +998,9 @@ function buildDateChips(){
     const d = new Date(); d.setDate(d.getDate()+i);
     const v = ymd(d);
     const lab = labels[i] || (d.getDate()+'/'+(d.getMonth()+1));
-    const closed = TEL_CLOSED_DAYS.indexOf(d.getDay()) >= 0;
+    const closed = TEL_CLOSED_DAYS.indexOf(d.getDay()) >= 0 || CLOSED.indexOf(v) >= 0;
     html += `<button class="chip ${closed?'risky':''}" data-date="${v}" onclick="pickDate('${v}')">
-      ${lab}<small>${DAY_PL[d.getDay()].split(' / ')[1]}${closed?' 休':''}${BLOCKED.indexOf(v)>=0?' 📵':''}</small></button>`;
+      ${lab}<small>${DAY_PL[d.getDay()].split(' / ')[1]}${closed||CLOSED.indexOf(v)>=0?' 休':''}${BLOCKED.indexOf(v)>=0?' 📵':''}</small></button>`;
   }
   box.innerHTML = html;
 }
