@@ -16,7 +16,7 @@
   } catch (e) {}
 })();
 </script>
-<meta name="wabi-version" content="staff-20261228-coupons">
+<meta name="wabi-version" content="staff-20261228-usecoupon">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Wabi Navi — Panel obsługi</title>
@@ -98,6 +98,9 @@ body{
 .bonus-box{background:rgba(192,57,43,0.08);border:2px solid var(--accent);border-radius:10px;
   padding:.8rem;text-align:center;margin-bottom:1rem}
 .bonus-text{font-size:.88rem;color:var(--accent);font-weight:700;line-height:1.6}
+.sup-cp-btn{margin-left:.3rem;padding:.12rem .55rem;border:1.5px solid #b8860b;border-radius:999px;background:#fff8e1;color:#7a5a00;font-size:.72rem;font-weight:700;cursor:pointer}
+.sup-cp-btn:disabled{opacity:.5}
+.sup-cp-undo{background:#eee;border-color:#999;color:#444}
 .rankup-box{background:rgba(45,122,58,0.08);border:2px solid #2d7a3a;border-radius:10px;
   padding:.8rem;text-align:center;margin-bottom:1rem}
 .rankup-text{font-size:.88rem;color:#2d7a3a;font-weight:700;line-height:1.6}
@@ -772,12 +775,44 @@ function supCouponsHtml_(list) {
   h += active.length
     ? active.map(c => { const l = lab(c);
         return supEsc(l[0] + ' ' + l[1]) + ' <small>/ ' + supEsc(l[2]) + '</small> — ' +
-               (c.x ? '<b>do / まで ' + supEsc(c.x) + '</b>' : 'bez terminu / 期限なし'); }).join('<br>')
+               (c.x ? '<b>do / まで ' + supEsc(c.x) + '</b>' : 'bez terminu / 期限なし') +
+               ' <button type="button" class="sup-cp-btn" data-t="' + supEsc(c.t) + '" data-x="' + supEsc(c.x || '') +
+               '" data-l="' + supEsc(l[0] + ' ' + l[1] + ' / ' + l[2]) + '" onclick="supUseCoupon_(this)">✓ Użyj / 使用済みに</button>'; }).join('<br>')
     : '<span style="opacity:.7">brak aktywnych kuponów / 使える券はありません</span>';
   if (expired.length) h += '<br><small>⏳ wygasłe / 期限切れ: ' + expired.length + '</small>';
   if (used.length) h += '<br><small>✅ ostatnio użyte / 直近の使用: ' +
-    used.map(c => supEsc(lab(c)[0] + ' ' + c.u)).join(' · ') + '</small>';
+    used.map(c => supEsc(lab(c)[0] + ' ' + c.u) +
+      ((c.us === 'staff' && String(c.u) === today)
+        ? ' <button type="button" class="sup-cp-btn sup-cp-undo" data-t="' + supEsc(c.t) + '" data-u="' + supEsc(c.u) + '" onclick="supUndoCoupon_(this)">↩ Cofnij / 取消</button>' : '')
+    ).join(' · ') + '</small>';
   return h + '<br>';
+}
+
+let supLastQ_ = '';
+async function supCouponCall_(payload, okMsg) {
+  const pw = document.getElementById('staff-password').value;
+  if (!pw) { showError('staff-error', 'Wpisz hasło / Enter the password / パスワードを入力してください'); return; }
+  try {
+    const res = await postGAS(Object.assign({ action: 'staffUseCoupon', password: pw, contact: supLastQ_ }, payload));
+    maybeSavePw(pw, res);
+    if (res && res.status === 'ok') { await supLookup(); return; }
+    alert('❌ ' + ((res && res.message) || (res && res.status) || 'error'));
+  } catch (e) { alert('📡 Błąd połączenia / 通信エラー：もう一度お試しください'); }
+}
+async function supUseCoupon_(btn) {
+  if (!supLastQ_) return;
+  if (!document.getElementById('staff-password').value) { showError('staff-error', 'Wpisz hasło / Enter the password / パスワードを入力してください'); return; }
+  if (!confirm('Oznaczyć kupon jako UŻYTY? / この券を使用済みにしますか？\n\n' + (btn.dataset.l || '') +
+               (btn.dataset.x ? '\n(do / まで ' + btn.dataset.x + ')' : ''))) return;
+  btn.disabled = true;
+  await supCouponCall_({ type: btn.dataset.t, x: btn.dataset.x || '' });
+}
+async function supUndoCoupon_(btn) {
+  if (!supLastQ_) return;
+  if (!document.getElementById('staff-password').value) { showError('staff-error', 'Wpisz hasło / Enter the password / パスワードを入力してください'); return; }
+  if (!confirm('Cofnąć użycie kuponu? / 使用済みを取り消しますか？')) return;
+  btn.disabled = true;
+  await supCouponCall_({ type: btn.dataset.t, undo: true, u: btn.dataset.u });
 }
 
 async function supLookup() {
@@ -785,6 +820,7 @@ async function supLookup() {
   const area = document.getElementById('sup-result');
   area.style.display = 'block';
   if (!q) { area.innerHTML = '<div class="bonus-box"><div class="bonus-text">Wpisz telefon lub e-mail / 電話またはメールを入力</div></div>'; return; }
+  supLastQ_ = q;
   area.innerHTML = '<div class="loading"><span class="spinner"></span>…</div>';
   try {
     const res = await postGAS({ action:'getCard', email:q });
