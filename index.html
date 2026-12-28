@@ -1788,7 +1788,15 @@ function startOrder() {
   goToMemberCheck();
 }
 
+// 🚧 会員制度の準備中（2026-12-28）：開始までは会員確認・登録の案内を出さず、そのままメニューへ。開始時は true に（stamp.html / card.html の MEMBER_LAUNCHED と揃える）
+const MEMBER_LAUNCHED = false;
 function goToMemberCheck() {
+  if (!MEMBER_LAUNCHED) {
+    isMember = false; memberContact = ""; memberName = ""; memberInfo = Object.create(null);
+    document.getElementById('welcome-screen').style.display = 'none';
+    launchMenu();
+    return;
+  }
   isMember = false; memberContact = ""; memberName = ""; memberInfo = Object.create(null);
   document.getElementById('mc-btn-yes').classList.remove('selected');
   document.getElementById('mc-btn-no').classList.remove('selected');
@@ -5048,6 +5056,7 @@ function stampPreview_() {
   return { total, parts, couponOrders, normalOrders };
 }
 function stampPreviewHtml_() {
+  if (!MEMBER_LAUNCHED) return '';   // 会員制度の準備中はスタンプの案内を出さない
   if (deliveryMode) return '';   // 2026-10-19：配達はスタンプなし
   const p = stampPreview_();
   const link = `<a href="stamp.html" style="display:inline-block;margin-top:.5rem;padding:.45rem .9rem;border-radius:20px;
@@ -5447,6 +5456,7 @@ async function placeOrder() {
         </div>
       </div>`;
   }
+  memberDiv.style.display = (!MEMBER_LAUNCHED && !deliveryMode) ? 'none' : '';   // 会員制度の準備中は、注文完了画面の会員案内を隠す（配達の完了表示は残す）
 
   renderSessionOrders();
   document.getElementById('menu-screen').style.display = 'none';
