@@ -4507,7 +4507,7 @@ function renderCouponBox() {
     const exp = c.x ? ` — ważny do / valid through / 有効期限 ${c.x}` : '';
     if (c.t === 'free') return `🍜 DARMOWY ramen / Free ramen / ラーメン1杯 無料（${c.m}pt）${exp}`;
     if (c.t === 'half') return `🎫 50% ZNIŻKI na ramen / Half-price ramen / ラーメン半額（${c.m}pt）${exp}`;
-    if (c.t === 'bday') return `🎂 Napój urodzinowy gratis / Free birthday drink / 誕生月ドリンク1杯無料${exp}`;
+    if (c.t === 'bday') return `🎂 Napój urodzinowy gratis / Free birthday drink / 誕生日ドリンク1杯無料${exp}`;
     if (c.t === 'bdayf') return `🎂 Fuji: ramen + napój gratis / Free ramen + drink / ラーメン＋ドリンク無料${exp}`;
     if (c.t === 'fdrink') return `☕ Fuji: kawa lub czarna herbata gratis / Free coffee or black tea / コーヒー・紅茶無料${exp}`;
     return c.t;

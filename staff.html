@@ -16,7 +16,7 @@
   } catch (e) {}
 })();
 </script>
-<meta name="wabi-version" content="staff-20261113-home">
+<meta name="wabi-version" content="staff-20261228-coupons">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Wabi Navi — Panel obsługi</title>
@@ -751,6 +751,35 @@ async function regStaff_() {
   } finally { btn.disabled = false; }
 }
 
+/* 🎫 会員の券：使える券（種類・期限）／期限切れ／直近の使用。画面に出すのは文字だけ（supEsc済み） */
+const SUP_CP_LABEL = {
+  free:   ['🍜', 'ramen gratis', 'ラーメン無料'],
+  half:   ['🎫', 'ramen −50%', 'ラーメン半額'],
+  bday:   ['🎂', 'napój urodzinowy gratis', '誕生日ドリンク無料'],
+  bdayf:  ['🎂', 'Fuji: ramen + napój gratis', 'Fuji 誕生日ラーメン＋ドリンク'],
+  fdrink: ['☕', 'Fuji: kawa / czarna herbata gratis', 'Fuji コーヒー・紅茶無料'],
+  book:   ['🍙', 'onigiri gratis (książka)', '本の返却特典 おにぎり']
+};
+function supCouponsHtml_(list) {
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone:'Europe/Warsaw' });
+  const all = (Array.isArray(list) ? list : []).filter(c => c && typeof c === 'object');
+  const lab = c => { const l = SUP_CP_LABEL[c.t] || ['🎫', String(c.t || '?'), String(c.t || '?')]; return l; };
+  const active  = all.filter(c => !c.u && (!c.x || String(c.x) >= today))
+                     .sort((a, b) => String(a.x || '9999').localeCompare(String(b.x || '9999')));
+  const expired = all.filter(c => !c.u && c.x && String(c.x) < today);
+  const used    = all.filter(c => c.u).sort((a, b) => String(b.u).localeCompare(String(a.u))).slice(0, 3);
+  let h = '<b>🎫 Kupony / 券</b><br>';
+  h += active.length
+    ? active.map(c => { const l = lab(c);
+        return supEsc(l[0] + ' ' + l[1]) + ' <small>/ ' + supEsc(l[2]) + '</small> — ' +
+               (c.x ? '<b>do / まで ' + supEsc(c.x) + '</b>' : 'bez terminu / 期限なし'); }).join('<br>')
+    : '<span style="opacity:.7">brak aktywnych kuponów / 使える券はありません</span>';
+  if (expired.length) h += '<br><small>⏳ wygasłe / 期限切れ: ' + expired.length + '</small>';
+  if (used.length) h += '<br><small>✅ ostatnio użyte / 直近の使用: ' +
+    used.map(c => supEsc(lab(c)[0] + ' ' + c.u)).join(' · ') + '</small>';
+  return h + '<br>';
+}
+
 async function supLookup() {
   const q = document.getElementById('sup-contact').value.trim();
   const area = document.getElementById('sup-result');
@@ -761,13 +790,11 @@ async function supLookup() {
     const res = await postGAS({ action:'getCard', email:q });
     if (res.status === 'ok' && res.member) {
       const m = res.member;
-      const coupons = (Array.isArray(m.coupons) ? m.coupons : []).filter(c => c && !c.u);
-      const cn = t => coupons.filter(c => c.t === t).length;
       const hist = (m.history || []).slice(-5).reverse().join(' · ');
       area.innerHTML = `<div class="rankup-box" style="text-align:left"><div class="rankup-text" style="font-weight:400;color:var(--text)">
         👤 <b>${supEsc(m.name)}</b>（${supEsc(m.memberId || '')}）<br>
         🏅 ${supEsc(m.rank || '')} · <b>${Number(m.points) || 0}pt</b>（karta / カード ${(Number(m.points) || 0) % 100}/100）<br>
-        🎫 free ×${cn('free')} · half ×${cn('half')} · book ×${cn('book')}<br>
+        ${supCouponsHtml_(m.coupons)}
         <small>📅 ${supEsc(hist) || '—'}</small></div></div>`;
     } else if (res.status === 'notFound' || res.status === 'notRegistered') {
       area.innerHTML = '<div class="bonus-box"><div class="bonus-text">Nie znaleziono członka / 会員が見つかりません<br><small>Sprawdź numer (9 cyfr) / 番号を確認（ポーランドの番号は9桁）</small></div></div>';

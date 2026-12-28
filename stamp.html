@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- 2026-11-03 セキュリティ：通信先・読み込み元を限定（XSSで情報が外へ出るのを防ぐ）。外部ドメインを足すときはここも直す -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
-<meta name="wabi-version" content="stamp-20261017e">
+<meta name="wabi-version" content="stamp-20261228">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <script>
 // 係員用のURL（?staff=1 / ?staff=0）で開かれたら、係員専用ページへ送る（旧URL対応）
@@ -1010,14 +1010,15 @@ function couponListHtml(coupons) {
   const list = Array.isArray(coupons) ? coupons.filter(c => c && !c.u && (!c.x || String(c.x) >= todayCoupon)) : [];
   if (!list.length) return '';
   const n = t => list.filter(c => c.t === t).length;
-  const row = (icon, pl, en, jp, cnt) => cnt ? `<div class="benefit-item" style="font-weight:700;color:#8e6b00">${icon} ${pl} ×${cnt}<br>
+  const xOf = t => { const xs = list.filter(c => c.t === t && c.x).map(c => String(c.x)).sort(); return xs.length ? xs[0] : ''; };
+  const row = (icon, pl, en, jp, cnt, exp) => cnt ? `<div class="benefit-item" style="font-weight:700;color:#8e6b00">${icon} ${pl} ×${cnt}${exp ? ` <small style="font-weight:400">· do / まで ${exp}</small>` : ''}<br>
       <small style="opacity:.8;font-weight:400;font-size:.78em">${en} ／ ${jp}</small></div>` : '';
   return `<div style="background:rgba(255,236,170,.35);border:1.5px solid #b8860b;border-radius:8px;padding:.5rem .6rem;margin-bottom:.5rem">
     ${row('🍜','Kupon na ramen gratis','Free ramen coupon','ラーメン無料券', n('free'))}
     ${row('🎫','Kupon na ramen −50%','Half-price ramen coupon','ラーメン半額券', n('half'))}
-    ${row('🎂','Napój urodzinowy gratis','Free birthday drink','誕生月ドリンク無料券', n('bday'))}
-    ${row('🎂','Fuji: ramen + napój gratis','Fuji birthday ramen + drink','Fuji誕生月ラーメン＋ドリンク券', n('bdayf'))}
-    ${row('☕','Fuji: kawa lub czarna herbata gratis','Fuji coffee or black tea','Fujiコーヒー・紅茶無料券', n('fdrink'))}
+    ${row('🎂','Napój urodzinowy gratis','Free birthday drink','誕生日ドリンク無料券', n('bday'), xOf('bday'))}
+    ${row('🎂','Fuji: ramen + napój gratis','Fuji birthday ramen + drink','Fuji誕生日ラーメン＋ドリンク券', n('bdayf'), xOf('bdayf'))}
+    ${row('☕','Fuji: kawa lub czarna herbata gratis','Fuji coffee or black tea','Fujiコーヒー・紅茶無料券', n('fdrink'), xOf('fdrink'))}
     <div style="font-size:.68rem;color:var(--muted);margin-top:.2rem;line-height:1.5">
       Użyj przy następnym zamówieniu (wybierz kupon na ekranie potwierdzenia). / Use it on your next order (choose it on the confirm screen). / 次回のご注文時、確認画面で選んでお使いください。</div>
   </div>`;
