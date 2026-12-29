@@ -65,7 +65,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <header>
   <h1>🍜 Wabi Navi — Instrukcja obsługi</h1>
   <div class="sub">日常操作マニュアル / Codzienne operacje</div>
-  <div class="ver">System v8.70 · Toruń</div>
+  <div class="ver">System v8.71 · Toruń</div>
 </header>
 
 <div class="intro">
@@ -609,10 +609,25 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 <section>
   <h2>🧾 Faktura / Paragon z NIP <span class="pl">NIP照会（請求書・NIP付きレシートの依頼）</span></h2>
   <span class="path">staff.html → „🧾 Faktura / NIP” (także z panelu rezerwacji / 予約パネルからも可)</span>
+  <div class="note warn"><b>📌 Od 1.01.2027: klient prosi o fakturę → przy kasie tylko paragon z NIP, fakturę wystawiamy później</b><br>
+    <span class="jp"><b>2027年1月1日から：Fakturaを求められたら、レジではNIP入りのParagonを出すだけ。Fakturaは後で発行します。</b></span>
+    <ol>
+      <li><b>Paragon z NIP nie jest już fakturą uproszczoną</b> — także do 450 zł. Sprzedaż dla firmy wymaga faktury w KSeF.<br><span class="jp">450 złまでのNIP入りParagonも、簡易インボイスとして認められません。会社向けの販売は、KSeFでのFaktura発行が必要です。</span></li>
+      <li><b>NIP trzeba podać przed wydrukiem paragonu.</b> Do paragonu bez NIP nie można później wystawić faktury na firmę.<br><span class="jp"><b>NIPは印字前に聞きます。</b>NIPのないParagonには、後から会社宛てのFakturaを発行できません。</span></li>
+      <li><b>Nie wystawiamy faktury na miejscu.</b> Termin to co do zasady 15. dzień miesiąca po miesiącu sprzedaży.<br><span class="jp">その場での発行は不要です。期限は原則、販売月の翌月15日です。</span></li>
+    </ol>
+    <b>Zadania obsługi / 係員がすること</b>
+    <ul>
+      <li>Zapytaj przed płatnością: <b>„Czy kupują Państwo na firmę? Jeśli tak, proszę o NIP przed wydrukiem paragonu.”</b><br><span class="jp">支払いの前に聞く（「会社としてのご購入ですか？ その場合は、レシート印字前にNIPをお願いします」）。</span></li>
+      <li>Gdy gość prosi o fakturę, powiedz: <b>„Fakturę wystawimy w KSeF. Nie trzeba na nią czekać.”</b><br><span class="jp">求められたら伝える（「FakturaはKSeFで発行します。お待ちいただく必要はありません」）。</span></li>
+      <li>Kopię paragonu z NIP odłóż w ustalone miejsce.<br><span class="jp">NIP入りParagonの控えを、決めた場所に保管します。</span></li>
+    </ul>
+  </div>
+  <p style="font-size:.86rem;margin-top:.7rem"><b>Sprawdzanie NIP (w razie potrzeby) / NIPの確認（必要なとき）</b></p>
   <ol>
     <li>Gość prosi o fakturę lub paragon z NIP → otwórz <b>🧾 Faktura / NIP</b> i wpisz NIP (myślniki są OK).<br><span class="jp">お客様がFakturaまたはNIP付きレシートを希望 →「🧾 Faktura / NIP」を開き、NIPを入力（ハイフン可）。</span></li>
     <li>Naciśnij <b>Sprawdź NIP</b> — z rejestru VAT (Ministerstwo Finansów) pojawią się nazwa, adres i status VAT.<br><span class="jp">「NIPを照会」を押すと、財務省のVAT登録簿から社名・住所・VAT状態が表示されます。</span></li>
-    <li><b>📋 Kopiuj</b> kopiuje NIP, nazwę i adres — wklej do kasy / programu fakturowego.<br><span class="jp">「コピー」でNIP・社名・住所をコピー。レジ（POS）／請求書ソフトに貼り付けます。</span></li>
+    <li><b>📋 Kopiuj</b> kopiuje NIP, nazwę i adres — przed wydrukiem paragonu wklej do kasy sam NIP.<br><span class="jp">「コピー」でNIP・社名・住所をコピー。Paragonの印字前に、レジ（POS）へはNIPだけを貼り付けます。</span></li>
   </ol>
   <div class="note">Ten ekran niczego nie zapisuje ani nie wysyła. Jeśli NIP jest błędny lub nie ma go w rejestrze, wyświetli się komunikat — poproś gościa o ponowne podanie numeru.<br><span class="jp">この画面は何も保存・送信しません。NIPが誤り、または登録簿にないときはメッセージが出ます。お客様に番号の再確認を依頼してください。</span></div>
 </section>
@@ -1514,7 +1529,7 @@ kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-
 
 <div class="foot">
   📍 Wabi Navi — ul. Małe Garbary 5A, 87-100 Toruń<br>
-  和美なび · System v8.70 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
+  和美なび · System v8.71 · Wydrukuj i powieś w kuchni / 印刷して厨房に掲示
 </div>
 </div>
 
