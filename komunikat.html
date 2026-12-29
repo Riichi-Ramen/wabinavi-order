@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- komunikat.html ・ v1.0-20261229 ・ 勤務外の従業員が自分のスマホで、連絡事項（KOMUNIKAT）を見て返信するための専用ページ。
+     メールのリンクから開く。係員パスワードが必要（予約パネルと同じ）。 -->
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>和美なび WABI NAVI — Komunikat / 連絡事項</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;background:#f7f0e6;color:#2c1810;padding:1.2rem 1rem 3rem;display:flex;flex-direction:column;align-items:center}
+.logo{font-size:1.5rem;font-weight:700;color:#c0392b;letter-spacing:.15em}
+.title{font-size:.95rem;color:#c0392b;font-weight:700;text-align:center;margin:.2rem 0 1rem}
+.card{background:#fffcf5;border:1px solid rgba(192,57,43,.25);border-radius:16px;padding:1.3rem;width:100%;max-width:420px;box-shadow:0 6px 30px rgba(120,60,40,.12)}
+label.l{font-size:.75rem;color:#7a6858;display:block;margin-bottom:.3rem}
+input[type=password]{width:100%;border:1.5px solid rgba(192,57,43,.35);border-radius:8px;padding:.7rem .9rem;font-size:1rem;font-family:inherit;margin-bottom:.8rem}
+.rem{font-size:.78rem;color:#5a3a2e;margin-bottom:.8rem;display:block;line-height:1.5}
+button.go{width:100%;background:#c0392b;color:#fff;border:0;border-radius:10px;padding:.8rem;font-weight:700;font-size:.95rem;cursor:pointer}
+button.go:disabled{opacity:.55}
+.err{display:none;background:#fee;border:1px solid #f5c6c6;border-radius:8px;padding:.6rem;font-size:.8rem;color:#a00;margin-bottom:.8rem;text-align:center}
+.hint{font-size:.7rem;color:#7a6858;text-align:center;line-height:1.5;margin-top:.8rem}
+</style>
+</head>
+<body>
+<div class="logo">和美なび</div>
+<div class="title">📢 KOMUNIKAT — wiadomości dla personelu / スタッフ向けの連絡事項</div>
+<div class="card" id="login">
+  <div class="err" id="err"></div>
+  <label class="l" for="pw">🔑 Hasło personelu / スタッフパスワード</label>
+  <input type="password" id="pw" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <label class="rem"><input type="checkbox" id="rem"> Zapamiętaj na tym telefonie (tylko na swoim!) / この端末に記憶する（<b>ご自身のスマホだけ</b>）</label>
+  <button class="go" id="go" type="button" onclick="login()">Zaloguj / ログイン</button>
+  <div class="hint">Wiadomości do „Wszyscy / 全員” (także poza godzinami pracy) i odpowiedzi: Przyjęte · W trakcie · Załatwione · Problem · Pilny kontakt.<br>勤務外の方にも届く「全員」宛の連絡を見て、了解・対応中・対応済み・問題あり・緊急連絡乞うで返信できます。</div>
+</div>
+<script>
+var GAS = 'https://script.google.com/macros/s/AKfycbztP0245VXY7DRrjOQC9m4tu-DWKcGzPwT0QzBNgxfLxgczmYmQYlP8ErEz4umoJ3FN/exec';
+var PWD = '';
+function showErr(m){ var e = document.getElementById('err'); e.textContent = m; e.style.display = 'block'; }
+function check(p){
+  return fetch(GAS, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'komunikatList', password:p }) }).then(function(r){ return r.json(); });
+}
+function start(p){
+  PWD = p;
+  document.getElementById('login').style.display = 'none';
+  window.KOMUNIKAT_CFG = { getPw:function(){ return PWD; }, from:'Inne / その他', standalone:true, receive:['Wszyscy'], sendKeys:[] };
+  var s = document.createElement('script'); s.src = 'komunikat.js?v=20261229b'; document.head.appendChild(s);
+}
+function login(){
+  var p = document.getElementById('pw').value, b = document.getElementById('go');
+  if (!p){ showErr('Wpisz hasło / パスワードを入力してください'); return; }
+  b.disabled = true; document.getElementById('err').style.display = 'none';
+  check(p).then(function(d){
+    if (d && d.status === 'ok'){
+      try { if (document.getElementById('rem').checked){ localStorage.setItem('wabi_staff_pw', p); } } catch(e){}
+      start(p);
+    } else { showErr((d && d.message) || 'Nieprawidłowe hasło / パスワードが違います'); }
+  }).catch(function(){ showErr('⚠️ Błąd połączenia / 通信エラー。もう一度お試しください。'); })
+  .then(function(){ b.disabled = false; });
+}
+// 記憶済みの端末は入力なしで開く。違っていたら消す（ロック中は消さない）
+(function(){
+  var p = ''; try { p = localStorage.getItem('wabi_staff_pw') || ''; } catch(e){}
+  if (!p) return;
+  check(p).then(function(d){
+    if (d && d.status === 'ok') start(p);
+    else if (d && d.status === 'unauthorized' && !/prób|15分|上限|locked|zablok/i.test(d.message || '')){ try { localStorage.removeItem('wabi_staff_pw'); } catch(e){} }
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

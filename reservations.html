@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- reservations.html ・ v2.6.0-komunikat-20261229 -->
+<!-- reservations.html ・ v2.7.0-komunikat2-20261229 -->
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
@@ -275,7 +275,7 @@ select.tel-input{appearance:none;-webkit-appearance:none;cursor:pointer;
   <div id="online-bar"></div>
   <div id="cal-grid" style="width:100%;max-width:560px;margin-bottom:.8rem"></div>
   <div class="qk">
-    <button type="button" class="qk-b qk-kom" onclick="window.Komunikat&&Komunikat.open()">📢 KOMUNIKAT<small>連絡事項・返信</small></button>
+    <button type="button" class="qk-b qk-kom" onclick="window.Komunikat&&Komunikat.open()">📢 KOMUNIKAT<small>連絡事項・送信と返信</small></button>
     <a class="qk-b" href="staff.html#scan" target="_blank" rel="noopener">📷 Skan członka<small>QR読取・pt付与</small></a>
     <a class="qk-b" href="staff.html#support" target="_blank" rel="noopener">🔎 Sprawdź członka<small>会員照会・pt確認</small></a>
     <a class="qk-b" href="books.html" target="_blank" rel="noopener">📚 Książki<small>貸出・返却</small></a>
@@ -1483,7 +1483,7 @@ if (DEVICE_RELEASED){
   autoLogin();
 }
 </script>
-<script>window.KOMUNIKAT_CFG={getPw:function(){return PW;},from:"Właściciel / 店主"};</script>
-<script src="komunikat.js?v=20261229" defer></script>
+<script>window.KOMUNIKAT_CFG={getPw:function(){return PW;},from:"Sala / ホール",receive:["Sala","Właściciel","Wszyscy"],sendKeys:["Sala","Właściciel"]};</script>
+<script src="komunikat.js?v=20261229b" defer></script>
 </body>
 </html>
